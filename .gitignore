@@ -1,0 +1,57 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.venv/
+env/
+# Logs
+logs/
+*.log
+# Runtime data
+data/
+tmp/
+runtime/
+# Local config and secrets
+.env
+*.env
+conf/app.env
+config.yaml
+*.secret
+*.key
+*.pem
+# Backup files generated during maintenance
+*.bak
+*.bak_*
+*.backup
+*.backup_*
+*.before_*
+*.before_module_refactor_*
+*.ui_*
+*.ui_pro_*
+*.ui_perf_*
+*.split_pages_*
+*.apic_pool_*
+*.debugraw_*
+*.cache_*
+*.audit_*
+*.collapse_order_*
+*.endpoint_ui_*
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+# More generated backup files
+*.clickable_*
+*.render_*
+*.uiopt_*
+*.apic_card_fix_*
+*.fix_*
+*.page_*
+*.reachability_*
+*.reachability_ui_*
+*.platform_func_*
+*_[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]_[0-9][0-9][0-9][0-9][0-9][0-9]
