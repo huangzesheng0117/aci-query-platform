@@ -1157,6 +1157,27 @@
             </div>
 
 <div class="card">
+                <h2>按设备接口查询Endpoint</h2>
+                <div class="desc">输入 ACI Leaf 设备名称及物理接口、Port-Channel 或 vPC Policy Group，返回该逻辑接入路径下的 Endpoint IP、MAC、EPG、VLAN 和实际 Path。</div>
+                <div class="row">
+                    <label>
+                        设备名称
+                        <input id="endpoint_interface_device" value="" placeholder="例如：LEAF_DEVICE_NAME">
+                    </label>
+                    <label>
+                        接口名称
+                        <input id="endpoint_interface_name" value="Ethernet1/1" placeholder="例如：Ethernet1/1、Port-channel8 或 vPC Policy Group">
+                    </label>
+                </div>
+                <div class="btn-row">
+                    <button onclick="queryEndpointByInterface()">查询接口下 Endpoint</button>
+                    <button class="secondary" onclick="clearResult('endpoint_interface_result')">清空结果</button>
+                </div>
+                <div class="muted-note">物理成员口会同时检查其所属 Port-Channel/vPC；查询机房沿用页面顶部的 SH8/SH16 全局选择。</div>
+                <div class="result-box" id="endpoint_interface_result"></div>
+            </div>
+
+<div class="card">
                 <h2>按IP查询Endpoint</h2>
                 <div class="desc">返回 Endpoint 所属 Tenant / AP / EPG、Leaf、接口、Path。</div>
                 <div class="row">
@@ -2182,6 +2203,264 @@
             const contract = document.getElementById('contract_usage_name').value.trim();
             const data = await fetchJson(`/api/contracts/${encodeURIComponent(tenant)}/${encodeURIComponent(contract)}/usage`);
             renderContractUsage(data);
+        }
+
+
+function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderInterfaceEndpointResult(data) {
+            const box = document.getElementById('endpoint_interface_result');
+
+            if (!data || data.status === 'error' || data.detail) {
+                box.innerHTML = `<div class="empty-tip">${escapeHtml(data && data.detail ? data.detail : '查询失败')}</div>`;
+                return;
+            }
+
+            const device = data.device || {};
+            const query = data.query || {};
+            const resolved = data.resolved_interface || {};
+            const summary = data.summary || {};
+            const physical = resolved.physical || null;
+            const aggregate = resolved.aggregate || null;
+            const endpoints = Array.isArray(data.endpoints) ? data.endpoints : [];
+            const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+            const notes = Array.isArray(data.notes) ? data.notes : [];
+            const candidatePaths = Array.isArray(resolved.candidate_paths) ? resolved.candidate_paths : [];
+            const matchedTypes = Array.isArray(resolved.matched_path_types) ? resolved.matched_path_types : [];
+
+            const endpointTable = endpoints.length ? `
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="min-width:130px;">IP地址</th>
+                                <th style="min-width:145px;">MAC地址</th>
+                                <th style="min-width:110px;">Tenant / AP</th>
+                                <th style="min-width:220px;">EPG</th>
+                                <th style="min-width:90px;">Encap</th>
+                                <th style="min-width:90px;">学习方式</th>
+                                <th style="min-width:110px;">Path类型</th>
+                                <th style="min-width:260px;">Leaf / 接口 / Path</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${endpoints.map(item => {
+                                const ips = Array.isArray(item.ip_list) && item.ip_list.length
+                                    ? item.ip_list.join(', ')
+                                    : '-';
+                                const paths = Array.isArray(item.matched_paths)
+                                    ? item.matched_paths
+                                    : [];
+                                const pathTypes = [...new Set(
+                                    paths.map(path => path.type).filter(Boolean)
+                                )];
+                                const pathHtml = paths.length
+                                    ? paths.map(path => `
+                                        <div title="${escapeHtml(path.relation_dn || '')}">
+                                            <strong>${escapeHtml(path.leaf || '-')}</strong>
+                                            / ${escapeHtml(path.interface || '-')}
+                                            <div class="muted-note">${escapeHtml(path.path_dn || '-')}</div>
+                                        </div>
+                                    `).join('')
+                                    : `
+                                        <div>
+                                            <strong>${escapeHtml(item.leaf || '-')}</strong>
+                                            / ${escapeHtml(item.interface || '-')}
+                                            <div class="muted-note">${escapeHtml(item.path_dn || '-')}</div>
+                                        </div>
+                                    `;
+
+                                return `
+                                    <tr title="${escapeHtml(item.dn || '')}">
+                                        <td>${escapeHtml(ips)}</td>
+                                        <td>${escapeHtml(item.mac || '-')}</td>
+                                        <td>
+                                            ${escapeHtml(item.tenant || '-')}
+                                            <div class="muted-note">${escapeHtml(item.app_profile || '-')}</div>
+                                        </td>
+                                        <td>${escapeHtml(item.epg || '-')}</td>
+                                        <td>${escapeHtml(item.encap || '-')}</td>
+                                        <td>${escapeHtml(item.lcC || '-')}</td>
+                                        <td>
+                                            <div class="chip-wrap">
+                                                ${(pathTypes.length ? pathTypes : ['-'])
+                                                    .map(type => `<span class="chip">${escapeHtml(type)}</span>`)
+                                                    .join('')}
+                                            </div>
+                                        </td>
+                                        <td>${pathHtml}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            ` : `
+                <div class="empty-tip">
+                    当前接口或逻辑接入路径下未查询到 Endpoint。该结果不代表接口一定没有实时流量，
+                    还需结合 Endpoint 学习状态、接口计数和现场接线判断。
+                </div>
+            `;
+
+            const physicalHtml = physical ? `
+                <div class="kv-grid">
+                    <div class="kv-item">
+                        <div class="kv-label">物理接口</div>
+                        <div class="kv-value">${escapeHtml(physical.id || '-')}</div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">接口描述</div>
+                        <div class="kv-value">${escapeHtml(physical.descr || '-')}</div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">Admin / Mode</div>
+                        <div class="kv-value">${escapeHtml(physical.adminSt || '-')} / ${escapeHtml(physical.mode || '-')}</div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">Usage / Bundle Index</div>
+                        <div class="kv-value">${escapeHtml(physical.usage || '-')} / ${escapeHtml(physical.bundleIndex || '-')}</div>
+                    </div>
+                </div>
+            ` : '';
+
+            const aggregateHtml = aggregate ? `
+                <div class="kv-grid">
+                    <div class="kv-item">
+                        <div class="kv-label">Port-Channel</div>
+                        <div class="kv-value">${escapeHtml(aggregate.id || '-')} / pcId ${escapeHtml(aggregate.pcId || '-')}</div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">Bundle Policy Group</div>
+                        <div class="kv-value">${escapeHtml(aggregate.name || resolved.bundle_policy_group || '-')}</div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">运行状态</div>
+                        <div class="kv-value">${escapeHtml(aggregate.runtime_operSt || aggregate.operSt || '-')}</div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">活动成员口</div>
+                        <div class="kv-value">${escapeHtml(
+                            Array.isArray(aggregate.active_members) && aggregate.active_members.length
+                                ? aggregate.active_members.join(', ')
+                                : '-'
+                        )}</div>
+                    </div>
+                </div>
+            ` : '';
+
+            const warningHtml = warnings.length ? `
+                <div class="section-title">查询警告</div>
+                <div class="chip-wrap">
+                    ${warnings.map(item => `<span class="chip">${escapeHtml(item)}</span>`).join('')}
+                </div>
+            ` : '';
+
+            const candidateHtml = candidatePaths.length ? `
+                <div class="section-title">候选查询Path</div>
+                <div class="chip-wrap">
+                    ${candidatePaths.map(item => `<span class="chip">${escapeHtml(item)}</span>`).join('')}
+                </div>
+            ` : '';
+
+            box.innerHTML = `
+                <div class="endpoint-summary">
+                    <div class="endpoint-pill">
+                        <div class="main">${escapeHtml(device.name || query.device_name || '-')}</div>
+                        <div class="sub">设备名称</div>
+                    </div>
+                    <div class="endpoint-pill">
+                        <div class="main">${escapeHtml(query.normalized_interface || '-')}</div>
+                        <div class="sub">标准化接口</div>
+                    </div>
+                    <div class="endpoint-pill">
+                        <div class="main">${escapeHtml(resolved.resolved_type || '-')}</div>
+                        <div class="sub">实际接入类型</div>
+                    </div>
+                    <div class="endpoint-pill">
+                        <div class="main">${escapeHtml(summary.endpoint_count ?? 0)}</div>
+                        <div class="sub">Endpoint数量</div>
+                    </div>
+                </div>
+
+                <div class="section-title">设备与解析结果</div>
+                <div class="kv-grid">
+                    <div class="kv-item">
+                        <div class="kv-label">机房 / Pod / Node</div>
+                        <div class="kv-value">
+                            ${escapeHtml(data.site || '-')} /
+                            ${escapeHtml(device.pod_id || '-')} /
+                            ${escapeHtml(device.node_id || '-')}
+                        </div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">型号 / 角色</div>
+                        <div class="kv-value">${escapeHtml(device.model || '-')} / ${escapeHtml(device.role || '-')}</div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">原始输入类型</div>
+                        <div class="kv-value">${escapeHtml(query.input_type || '-')}</div>
+                    </div>
+                    <div class="kv-item">
+                        <div class="kv-label">命中Path类型</div>
+                        <div class="kv-value">${escapeHtml(matchedTypes.length ? matchedTypes.join(', ') : '-')}</div>
+                    </div>
+                </div>
+
+                ${physicalHtml}
+                ${aggregateHtml}
+                ${candidateHtml}
+
+                <div class="section-title">接口下Endpoint</div>
+                ${endpointTable}
+
+                ${warningHtml}
+
+                <div class="section-title">说明</div>
+                <div class="chip-wrap">
+                    ${notes.map(item => `<span class="chip">${escapeHtml(item)}</span>`).join('')}
+                    ${summary.truncated ? '<span class="chip">APIC返回可能被分页截断，请缩小查询范围或检查分页。</span>' : ''}
+                </div>
+
+                <details class="raw-details">
+                    <summary>查看原始返回数据</summary>
+                    <pre>${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+                </details>
+            `;
+        }
+
+        async function queryEndpointByInterface() {
+            const deviceName = document
+                .getElementById('endpoint_interface_device')
+                .value
+                .trim();
+            const interfaceName = document
+                .getElementById('endpoint_interface_name')
+                .value
+                .trim();
+            const box = document.getElementById('endpoint_interface_result');
+
+            if (!deviceName || !interfaceName) {
+                box.innerHTML = '<div class="empty-tip">设备名称和接口名称均不能为空。</div>';
+                return;
+            }
+
+            box.innerHTML = '<div class="empty-tip">查询中...</div>';
+
+            try {
+                const data = await fetchJson(
+                    `/api/endpoint/by-interface?device_name=${encodeURIComponent(deviceName)}&interface_name=${encodeURIComponent(interfaceName)}`
+                );
+                renderInterfaceEndpointResult(data);
+            } catch (e) {
+                box.innerHTML = `<div class="empty-tip">请求失败: ${escapeHtml(String(e))}</div>`;
+            }
         }
 
 

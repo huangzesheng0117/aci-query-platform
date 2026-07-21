@@ -55,3 +55,12 @@ config.yaml
 *.reachability_ui_*
 *.platform_func_*
 *_[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]_[0-9][0-9][0-9][0-9][0-9][0-9]
+
+# Internal-only documentation
+docs/internal/
+ACI_Query_ChatGPT项目知识文档.md
+ACI查询平台_当前项目现状总结.md
+
+# Release review artifacts
+*.release_patch
+*.precommit_patch

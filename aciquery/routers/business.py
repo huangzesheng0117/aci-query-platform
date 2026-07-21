@@ -2,7 +2,11 @@ from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
 from aciquery.services.contract_service import contract_detail, contract_usage, list_contracts
-from aciquery.services.endpoint_service import get_endpoint_by_ip, get_endpoint_by_mac
+from aciquery.services.endpoint_service import (
+    get_endpoint_by_ip,
+    get_endpoint_by_mac,
+    get_endpoints_by_interface,
+)
 from aciquery.services.filter_service import filter_detail
 from aciquery.services.policy_service import subnet_mapping, subnet_reachability
 
@@ -27,6 +31,23 @@ def endpoint_by_mac(mac: str = Query(...), site: str = Query("SH8")):
         if hasattr(e, "status_code"):
             raise
         return JSONResponse(status_code=500, content={"status": "error", "detail": str(e)})
+
+
+@router.get("/endpoint/by-interface")
+def endpoint_by_interface(
+    device_name: str = Query(..., min_length=1, max_length=128),
+    interface_name: str = Query(..., min_length=1, max_length=128),
+    site: str = Query("SH8"),
+):
+    try:
+        return get_endpoints_by_interface(device_name, interface_name, site)
+    except Exception as e:
+        if hasattr(e, "status_code"):
+            raise
+        return JSONResponse(
+            status_code=500,
+            content={"status": "error", "detail": str(e)},
+        )
 
 
 @router.get("/contracts")

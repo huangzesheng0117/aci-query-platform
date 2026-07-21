@@ -66,3 +66,28 @@ def normalize_input_target(value: str) -> dict:
         "input": value,
         "ip": str(ip_obj),
     }
+
+
+def normalize_interface_name(value: str) -> str:
+    raw = str(value or "").strip()
+    if not raw:
+        raise ValueError("interface_name is required")
+
+    compact = re.sub(r"\s+", "", raw)
+    lowered = compact.lower()
+
+    physical_match = re.fullmatch(r"(?:ethernet|eth)(\d+(?:/\d+){1,2})", lowered)
+    if physical_match:
+        return f"eth{physical_match.group(1)}"
+
+    port_channel_match = re.fullmatch(r"(?:port-channel|portchannel|po)(\d+)", lowered)
+    if port_channel_match:
+        return f"po{port_channel_match.group(1)}"
+
+    if not re.fullmatch(r"[A-Za-z0-9_.:/-]{1,128}", raw):
+        raise ValueError(
+            "invalid interface_name; use Ethernet1/1, Eth1/1, Port-channel8, po8 "
+            "or an ACI bundle policy-group name"
+        )
+
+    return raw

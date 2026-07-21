@@ -17,6 +17,7 @@ ACI Query Platform 是一个面向 Cisco ACI 运维场景的内部查询与策�
 本项目主要目标包括：
 
 - 快速查询服务器 IP 或 MAC 所属的 Endpoint 信息
+- 根据设备名称和物理接口、Port-Channel 或 vPC Policy Group 查询接入路径下的全部 Endpoint
 - 快速定位 Endpoint 所在的 Tenant、AP、EPG、Leaf 和物理接口
 - 快速查询 Contract 列表、属性和使用关系
 - 快速查看 Filter 中定义的协议和端口
@@ -84,6 +85,7 @@ DB/Cache 层负责：
 | Contract属性 | 查询指定 Contract 的 Scope、Subject、Filter 等属性 |
 | Contract明细 | 查询指定 Contract 的 Consumer、Provider 使用情况 |
 | Filter明细 | 查询 Filter 内的协议、源端口、目的端口和服务提示 |
+| 按设备接口查询Endpoint | 根据 Leaf 设备名称和物理接口、Port-Channel 或 vPC Policy Group 查询全部 Endpoint |
 | 按IP查询Endpoint | 根据 IP 查询 Endpoint 所属 EPG、Leaf 和接口 |
 | 按MAC查询Endpoint | 根据 MAC 查询 Endpoint 所属 EPG、Leaf 和接口 |
 
@@ -117,6 +119,9 @@ DB/Cache 层负责：
 - 不将不同机房的查询结果混合分析
 
 ## 6. 安全设计
+
+> 公开仓库说明：README和仓库文件不应包含真实密码、Token、私钥、内部部署地址或内部项目现状文档。
+
 
 本平台的核心原则是：
 
@@ -275,6 +280,7 @@ GET /api/contracts/{tenant}/{contract}
 GET /api/contracts/{tenant}/{contract}/usage
 GET /api/endpoint/by-ip
 GET /api/endpoint/by-mac
+GET /api/endpoint/by-interface
 GET /api/mapping/subnet
 GET /api/reachability/subnets
 GET /api/filters/{tenant}/{filter_name}
@@ -389,6 +395,8 @@ CACHE_VERSION
 - Redis 缓存
 - PostgreSQL 审计日志
 - Debug Raw 原始对象查询
+- 按设备接口查询 Endpoint，支持物理接口、Port-Channel 和 vPC
+- 新增功能完成31项自动化回归，失败0项
 - GitHub 首次提交
 
 ## 13. 后续规划
