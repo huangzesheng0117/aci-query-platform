@@ -1,0 +1,176 @@
+        /* ACI_QUERY_FOCUS_V1_START */
+        const ACI_QUERY_FOCUS_VERSION = 'scheme3-query-focus-v1';
+
+        function queryFocusIcon() {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>';
+        }
+
+        function queryFocusCardArt() {
+            return `
+                <svg viewBox="0 0 150 92" role="img" aria-label="查询模块轻量插画">
+                    <path d="M13 69 64 42l69 32-52 26-68-31Z" fill="#dbeafe"/>
+                    <path d="M31 63 66 45l48 23-37 19-46-24Z" fill="#fff" stroke="#bfdbfe"/>
+                    <rect x="55" y="16" width="52" height="39" rx="6" fill="#bfdbfe" stroke="#60a5fa" stroke-width="2"/>
+                    <rect x="62" y="23" width="38" height="25" rx="4" fill="#fff"/>
+                    <path d="M70 31h19M70 38h14" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="106" cy="55" r="12" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+                    <path d="m115 64 12 12" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="20" y="43" width="9" height="9" rx="2" fill="#dbeafe" stroke="#93c5fd"/>
+                    <rect x="126" y="41" width="8" height="8" rx="2" fill="#dbeafe" stroke="#93c5fd"/>
+                </svg>`;
+        }
+
+        function queryFocusNormalizeTitle(value) {
+            return String(value || '').replace(/\s+/g, '').toLowerCase();
+        }
+
+        function queryFocusDescription(card) {
+            const desc = card ? card.querySelector('.desc') : null;
+            return desc ? desc.textContent.trim() : '当前模块沿用原有只读查询逻辑、参数和结构化结果。';
+        }
+
+        function initializeQueryFocusWorkspace() {
+            const body = document.body;
+            if (!body || body.dataset.queryFocusReady === 'true') return;
+            if (window.location.pathname.indexOf('/query') !== 0) return;
+
+            const sidebarNav = document.querySelector('.workspace-sidebar-nav');
+            const main = document.querySelector('.workspace-main');
+            const grid = main ? main.querySelector(':scope > .grid') : null;
+            const banner = main ? main.querySelector('.workspace-banner') : null;
+            if (!sidebarNav || !main || !grid || !banner) {
+                console.warn('ACI query focus: workspace shell is not ready.');
+                return;
+            }
+
+            const cards = Array.from(grid.children).filter(
+                (item) => item.classList && item.classList.contains('card')
+            );
+            if (!cards.length) {
+                console.warn('ACI query focus: no query cards found.');
+                return;
+            }
+
+            const originalButtons = Array.from(
+                sidebarNav.querySelectorAll('.workspace-nav-item')
+            );
+            const buttons = originalButtons.map((button) => {
+                const clone = button.cloneNode(true);
+                button.replaceWith(clone);
+                return clone;
+            });
+
+            body.classList.add('query-focus-enabled');
+            body.dataset.queryFocusReady = 'true';
+            body.dataset.queryFocusVersion = ACI_QUERY_FOCUS_VERSION;
+
+            cards.forEach((card) => {
+                card.classList.add('query-focus-panel');
+                card.classList.remove('collapsed');
+                card.setAttribute('role', 'region');
+                card.setAttribute('aria-hidden', 'true');
+
+                const header = card.querySelector(':scope > .card-header-line');
+                if (header && !header.querySelector('.query-focus-card-art')) {
+                    const art = document.createElement('div');
+                    art.className = 'query-focus-card-art';
+                    art.innerHTML = queryFocusCardArt();
+                    header.appendChild(art);
+                }
+            });
+
+            const context = document.createElement('section');
+            context.className = 'query-focus-context';
+            context.setAttribute('aria-label', '当前查询模块');
+            context.innerHTML = `
+                <div class="query-focus-context-main">
+                    <span class="query-focus-context-icon">${queryFocusIcon()}</span>
+                    <div>
+                        <div class="query-focus-context-label">CURRENT QUERY MODULE</div>
+                        <div class="query-focus-context-title"></div>
+                    </div>
+                </div>
+                <div class="query-focus-context-meta">
+                    <span class="query-focus-context-chip query-focus-site-chip">当前站点：SH8</span>
+                </div>`;
+            banner.insertAdjacentElement('afterend', context);
+
+            const contextTitle = context.querySelector('.query-focus-context-title');
+            const siteChip = context.querySelector('.query-focus-site-chip');
+            const bannerEyebrow = banner.querySelector('.workspace-banner-eyebrow');
+            const bannerTitle = banner.querySelector('h2');
+            const bannerDescription = banner.querySelector('p');
+            const globalSite = document.getElementById('global_site');
+
+            function updateSiteChip() {
+                if (!siteChip) return;
+                const option = globalSite && globalSite.options
+                    ? globalSite.options[globalSite.selectedIndex]
+                    : null;
+                const label = option ? option.textContent.trim() : 'SH8';
+                siteChip.textContent = `当前站点：${label}`;
+            }
+
+            function activatePanel(targetId, updateHash) {
+                const target = cards.find((card) => card.id === targetId);
+                if (!target) return false;
+
+                cards.forEach((card) => {
+                    const active = card === target;
+                    card.classList.toggle('query-focus-active', active);
+                    card.setAttribute('aria-hidden', active ? 'false' : 'true');
+                });
+
+                buttons.forEach((button) => {
+                    const active = button.dataset.target === target.id;
+                    button.classList.toggle('active', active);
+                    button.setAttribute('aria-selected', active ? 'true' : 'false');
+                    button.setAttribute('tabindex', active ? '0' : '-1');
+                });
+
+                const title = target.dataset.workspaceTitle ||
+                    (target.querySelector('h2') ? target.querySelector('h2').textContent.trim() : '业务查询');
+                const description = queryFocusDescription(target);
+
+                if (bannerEyebrow) bannerEyebrow.textContent = 'ACI QUERY / ACTIVE MODULE';
+                if (bannerTitle) bannerTitle.textContent = title;
+                if (bannerDescription) bannerDescription.textContent = description;
+                if (contextTitle) contextTitle.textContent = title;
+
+                document.title = `${title} - ACI 对象查询与关系分析平台`;
+
+                if (updateHash && window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', `#${target.id}`);
+                }
+                return true;
+            }
+
+            buttons.forEach((button) => {
+                button.setAttribute('role', 'tab');
+                button.addEventListener('click', () => {
+                    activatePanel(button.dataset.target, true);
+                    const top = main.getBoundingClientRect().top + window.scrollY;
+                    window.scrollTo({ top: Math.max(0, top - 8), behavior: 'auto' });
+                });
+            });
+
+            const requested = window.location.hash ? window.location.hash.slice(1) : '';
+            const defaultCard = cards.find((card) =>
+                queryFocusNormalizeTitle(card.dataset.workspaceTitle).indexOf(
+                    queryFocusNormalizeTitle('按设备接口查询Endpoint')
+                ) !== -1
+            ) || cards[0];
+
+            if (!activatePanel(requested, false)) {
+                activatePanel(defaultCard.id, true);
+            }
+
+            if (globalSite) {
+                globalSite.addEventListener('change', updateSiteChip);
+            }
+            updateSiteChip();
+        }
+
+        document.addEventListener('DOMContentLoaded', initializeQueryFocusWorkspace);
+        /* ACI_QUERY_CONTEXT_UI_CLEANUP_V2 */
+        /* ACI_QUERY_FOCUS_V1_END */

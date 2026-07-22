@@ -1,0 +1,311 @@
+        /* ACI_SYSTEM_FOCUS_V1_START */
+        body.workspace-shell-enabled.system-focus-enabled {
+            --sf-accent: #0f6edb;
+            --sf-accent-soft: #e9f5ff;
+            --sf-panel-line: #d8e4f3;
+        }
+
+        .system-focus-enabled .workspace-main {
+            padding-top: 22px;
+        }
+
+        .system-focus-enabled .workspace-banner {
+            min-height: 118px;
+            margin-bottom: 12px;
+        }
+
+        .system-focus-enabled .workspace-banner-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .system-focus-enabled .workspace-banner-eyebrow::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--sf-accent);
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, .10);
+        }
+
+        .system-focus-context {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 0 14px;
+            padding: 10px 14px;
+            border: 1px solid var(--sf-panel-line);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, .96);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, .04);
+        }
+
+        .system-focus-context-main,
+        .system-focus-context-meta {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .system-focus-context-main {
+            gap: 10px;
+        }
+
+        .system-focus-context-meta {
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .system-focus-context-icon {
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            color: var(--sf-accent);
+            background: var(--sf-accent-soft);
+        }
+
+        .system-focus-context-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .system-focus-context-label {
+            color: #7b8aa0;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .65px;
+        }
+
+        .system-focus-context-title {
+            margin-top: 2px;
+            overflow: hidden;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 800;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .system-focus-context-chip {
+            min-height: 28px;
+            display: inline-flex;
+            align-items: center;
+            padding: 0 10px;
+            border: 1px solid #dbe6f4;
+            border-radius: 9px;
+            color: #536278;
+            background: #f8fbff;
+            font-size: 11px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .system-focus-context-chip.is-live::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            margin-right: 7px;
+            border-radius: 50%;
+            background: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, .10);
+        }
+
+        .system-focus-enabled .workspace-main > .grid {
+            display: block !important;
+        }
+
+        .system-focus-enabled .system-focus-panel {
+            display: none !important;
+        }
+
+        .system-focus-enabled .system-focus-panel.system-focus-active {
+            display: block !important;
+        }
+
+        .system-focus-enabled .system-focus-panel,
+        .system-focus-enabled .system-focus-panel.span-2 {
+            width: 100%;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            border: 1px solid rgba(194, 209, 229, .88);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, .055);
+        }
+
+        .system-focus-enabled .system-focus-panel > .card-header-line {
+            position: relative;
+            min-height: 94px;
+            display: flex;
+            align-items: center;
+            margin: 0;
+            padding: 20px 170px 18px 22px;
+            overflow: hidden;
+            border-bottom: 1px solid #e4ebf5;
+            background:
+                radial-gradient(circle at 92% 18%, rgba(56, 189, 248, .12), transparent 31%),
+                linear-gradient(135deg, #ffffff, #f7faff);
+        }
+
+        .system-focus-enabled .system-focus-panel > .card-header-line h2 {
+            margin: 0;
+            color: #081426;
+            font-size: 22px;
+            font-weight: 850;
+        }
+
+        .system-focus-enabled .system-focus-panel > .card-header-line h2::after {
+            width: 44px;
+            margin-top: 9px;
+        }
+
+        .system-focus-enabled .system-focus-panel .collapse-toggle {
+            display: none !important;
+        }
+
+        .system-focus-enabled .system-focus-panel.collapsed > .card-body,
+        .system-focus-enabled .system-focus-panel.system-focus-active > .card-body {
+            display: block !important;
+        }
+
+        .system-focus-enabled .system-focus-panel > .card-body {
+            padding: 20px 22px 22px;
+        }
+
+        .system-focus-card-art {
+            position: absolute;
+            top: 5px;
+            right: 18px;
+            width: 136px;
+            height: 84px;
+            display: grid;
+            place-items: center;
+            pointer-events: none;
+        }
+
+        .system-focus-card-art svg {
+            width: 128px;
+            height: 80px;
+            filter: drop-shadow(0 10px 12px rgba(37, 99, 235, .12));
+        }
+
+        .system-focus-enabled .system-focus-panel .desc {
+            max-width: 1080px;
+            margin: 0 0 16px;
+            padding: 11px 13px;
+            border-left: 3px solid #60a5fa;
+            border-radius: 0 10px 10px 0;
+            color: #5d6d83;
+            background: #f8fbff;
+            line-height: 1.7;
+        }
+
+        .system-focus-enabled .system-focus-panel .row {
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .system-focus-enabled .system-focus-panel .row label {
+            min-width: 240px;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .system-focus-enabled .system-focus-panel input,
+        .system-focus-enabled .system-focus-panel select {
+            min-height: 42px;
+        }
+
+        .system-focus-enabled .system-focus-panel .btn-row {
+            gap: 10px;
+            margin: 2px 0 14px;
+        }
+
+        .system-focus-enabled .system-focus-panel .result-box {
+            min-height: 164px;
+            padding: 16px;
+            border: 1px solid #dce6f2;
+            border-radius: 14px;
+            background: #f9fbfe;
+        }
+
+        .system-focus-enabled .system-focus-panel .table-wrap {
+            max-height: 540px;
+        }
+
+        .system-focus-enabled .workspace-nav-item {
+            position: relative;
+        }
+
+        .system-focus-enabled .workspace-nav-item.active::after {
+            content: "";
+            position: absolute;
+            right: 10px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--sf-accent);
+        }
+
+        .system-focus-enabled .workspace-nav-item span:last-child {
+            padding-right: 10px;
+        }
+
+        .system-focus-enabled .workspace-sidebar-title::after {
+            content: "单功能聚焦";
+            display: block;
+            margin-top: 4px;
+            color: #a0adbd;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .2px;
+        }
+
+        @media (max-width: 940px) {
+            .system-focus-context {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .system-focus-context-meta {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .system-focus-enabled .system-focus-panel > .card-header-line {
+                padding-right: 150px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .system-focus-enabled .system-focus-panel > .card-header-line {
+                min-height: 76px;
+                padding: 18px;
+            }
+
+            .system-focus-enabled .system-focus-panel > .card-header-line h2 {
+                font-size: 19px;
+            }
+
+            .system-focus-card-art {
+                display: none;
+            }
+
+            .system-focus-enabled .system-focus-panel > .card-body {
+                padding: 16px;
+            }
+
+            .system-focus-enabled .system-focus-panel .row label {
+                min-width: 100%;
+            }
+        }
+        /* ACI_SYSTEM_FOCUS_V1_END */

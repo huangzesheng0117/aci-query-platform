@@ -1,0 +1,169 @@
+
+        /* ACI_WORKSPACE_SHELL_V1_START */
+        const ACI_WORKSPACE_SHELL_VERSION = 'scheme3-shell-v1';
+
+        function workspaceShellIcon(kind) {
+            const common = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+            if (kind === 'brand') {
+                return `<svg ${common}><path d="M12 3 4.5 7.2 12 11.4l7.5-4.2L12 3Z"/><path d="m4.5 11.1 7.5 4.2 7.5-4.2"/><path d="m4.5 15 7.5 4.2 7.5-4.2"/></svg>`;
+            }
+            if (kind === 'system') {
+                return `<svg ${common}><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>`;
+            }
+            if (kind === 'route') {
+                return `<svg ${common}><path d="M4 7h13"/><path d="m14 4 3 3-3 3"/><path d="M20 17H7"/><path d="m10 14-3 3 3 3"/></svg>`;
+            }
+            return `<svg ${common}><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>`;
+        }
+
+        function workspaceShellIllustration(pageKind) {
+            const shield = pageKind === 'system'
+                ? '<path d="M90 20c12 10 23 12 32 13v25c0 18-13 30-32 39-19-9-32-21-32-39V33c10-1 21-3 32-13Z" fill="#60a5fa" stroke="#2563eb" stroke-width="2"/><path d="m78 57 8 8 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+                : '<rect x="57" y="19" width="62" height="49" rx="7" fill="#bfdbfe" stroke="#60a5fa" stroke-width="2"/><rect x="66" y="28" width="44" height="30" rx="4" fill="#fff"/><path d="M79 38h17M79 46h13M79 53h19" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/><circle cx="117" cy="63" r="15" fill="#fff" stroke="#2563eb" stroke-width="4"/><path d="m128 74 14 14" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>';
+            return `
+                <svg viewBox="0 0 180 116" role="img" aria-label="${pageKind === 'system' ? '系统维护' : '业务查询'}轻量插画">
+                    <path d="M23 84 82 52l74 36-60 29-73-33Z" fill="#dbeafe"/>
+                    <path d="M43 77 86 54l51 25-44 23-50-25Z" fill="#fff" stroke="#bfdbfe"/>
+                    ${shield}
+                    <g fill="#dbeafe" stroke="#93c5fd">
+                        <rect x="23" y="54" width="11" height="11" rx="3"/>
+                        <rect x="143" y="50" width="10" height="10" rx="3"/>
+                        <rect x="141" y="93" width="9" height="9" rx="2"/>
+                    </g>
+                </svg>`;
+        }
+
+        function workspaceShellIconKind(title, pageKind) {
+            if (pageKind === 'system') return 'system';
+            if (title.indexOf('可达') !== -1) return 'route';
+            return 'item';
+        }
+
+        function initializeWorkspaceShell() {
+            const body = document.body;
+            if (!body || body.dataset.workspaceShellReady === 'true') return;
+
+            const header = document.querySelector('.header');
+            const container = document.querySelector('.container');
+            if (!header || !container) {
+                console.warn('ACI workspace shell: missing header or container.');
+                return;
+            }
+
+            const children = Array.from(container.children);
+            const grid = children.find((item) => item.classList && item.classList.contains('grid'));
+            const pageNav = children.find((item) => item.classList && item.classList.contains('page-nav'));
+            const footer = children.find((item) => item.classList && item.classList.contains('footer-note'));
+            const tips = children.filter((item) => item.classList && item.classList.contains('tips'));
+            if (!grid || !pageNav) {
+                console.warn('ACI workspace shell: missing grid or page navigation.');
+                return;
+            }
+
+            const pageKind = window.location.pathname.indexOf('/system') === 0 ? 'system' : 'query';
+            body.classList.add('workspace-shell-enabled');
+            body.dataset.workspaceShellReady = 'true';
+            body.dataset.workspaceShellVersion = ACI_WORKSPACE_SHELL_VERSION;
+
+            header.innerHTML = `
+                <div class="workspace-topbar-inner">
+                    <div class="workspace-brand">
+                        <span class="workspace-brand-mark">${workspaceShellIcon('brand')}</span>
+                        <div>
+                            <div class="workspace-brand-title">ACI 对象查询与关系分析平台</div>
+                        </div>
+                    </div>
+                    <div class="workspace-header-tools">
+                        <span class="workspace-page-badge">${pageKind === 'system' ? '系统维护' : '业务查询'}</span>
+                        <div class="workspace-site-slot"></div>
+                    </div>
+                </div>`;
+
+            const siteSlot = header.querySelector('.workspace-site-slot');
+            const globalSite = document.getElementById('global_site');
+            if (globalSite && siteSlot) {
+                const control = document.createElement('label');
+                control.className = 'workspace-site-control';
+                control.innerHTML = '<span>当前站点</span>';
+                control.appendChild(globalSite);
+                siteSlot.appendChild(control);
+            } else if (siteSlot) {
+                siteSlot.innerHTML = '<span class="workspace-page-badge">站点随业务查询选择</span>';
+            }
+
+            tips.forEach((tip) => tip.classList.add('workspace-hidden-source'));
+
+            const sidebar = document.createElement('aside');
+            sidebar.className = 'workspace-sidebar';
+            sidebar.setAttribute('aria-label', pageKind === 'system' ? '系统维护导航' : '业务查询导航');
+            sidebar.innerHTML = `<div class="workspace-sidebar-title">${pageKind === 'system' ? '系统维护' : '业务查询'}</div>`;
+
+            const sidebarNav = document.createElement('nav');
+            sidebarNav.className = 'workspace-sidebar-nav';
+            const cards = Array.from(grid.children).filter(
+                (item) => item.classList && item.classList.contains('card')
+            );
+
+            cards.forEach((card, index) => {
+                const titleNode = card.querySelector('h2');
+                const title = titleNode ? titleNode.textContent.trim() : `功能 ${index + 1}`;
+                card.id = card.id || `workspace-${pageKind}-card-${('0' + (index + 1)).slice(-2)}`;
+                card.dataset.workspaceTitle = title;
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'workspace-nav-item';
+                button.dataset.target = card.id;
+                button.setAttribute('aria-controls', card.id);
+                button.innerHTML = `
+                    <span class="workspace-nav-icon">${workspaceShellIcon(workspaceShellIconKind(title, pageKind))}</span>
+                    <span>${title}</span>`;
+                button.addEventListener('click', () => {
+                    sidebarNav.querySelectorAll('.workspace-nav-item').forEach(
+                        (item) => item.classList.remove('active')
+                    );
+                    button.classList.add('active');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+                sidebarNav.appendChild(button);
+            });
+
+            const firstNav = sidebarNav.querySelector('.workspace-nav-item');
+            if (firstNav) firstNav.classList.add('active');
+
+            sidebar.appendChild(sidebarNav);
+            sidebar.appendChild(pageNav);
+
+            const main = document.createElement('main');
+            main.className = 'workspace-main';
+            const banner = document.createElement('section');
+            banner.className = 'workspace-banner';
+            banner.innerHTML = `
+                <div class="workspace-banner-copy">
+                    <div class="workspace-banner-eyebrow">${pageKind === 'system' ? 'SYSTEM OPERATIONS' : 'ACI QUERY WORKSPACE'}</div>
+                    <h2>${pageKind === 'system' ? '系统维护工作台' : '业务查询工作台'}</h2>
+                    <p>${pageKind === 'system'
+                        ? '统一查看 APIC 查询源、审计、缓存与 Debug Raw，只读维护操作保持原有接口和权限边界。'
+                        : '通过左侧导航快速定位 ACI 对象查询功能，查询逻辑、参数和结果结构保持不变。'}</p>
+                </div>
+                <div class="workspace-banner-art">${workspaceShellIllustration(pageKind)}</div>`;
+
+            main.appendChild(banner);
+            main.appendChild(grid);
+            if (footer) footer.remove();
+
+            children.forEach((item) => {
+                if (item !== grid && item !== pageNav && item !== footer && item.parentNode === container) {
+                    item.classList.add('workspace-hidden-source');
+                    main.appendChild(item);
+                }
+            });
+
+            container.classList.add('workspace-container');
+            container.appendChild(sidebar);
+            container.appendChild(main);
+        }
+
+        document.addEventListener('DOMContentLoaded', initializeWorkspaceShell);
+        /* ACI_WORKSPACE_UI_CLEANUP_V2 */
+        /* ACI_WORKSPACE_SHELL_V1_END */

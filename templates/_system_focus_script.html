@@ -1,0 +1,158 @@
+        /* ACI_SYSTEM_FOCUS_V1_START */
+        const ACI_SYSTEM_FOCUS_VERSION = 'scheme3-system-focus-v1';
+
+        function systemFocusIcon() {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.4c0 4.7 3.1 8 7.5 9.6 4.4-1.6 7.5-4.9 7.5-9.6V6L12 3Z"/><path d="M9 12.2 11 14l4-4"/></svg>';
+        }
+
+        function systemFocusCardArt() {
+            return `
+                <svg viewBox="0 0 150 92" role="img" aria-label="系统维护模块轻量插画">
+                    <path d="M14 69 63 43l70 31-52 27-67-32Z" fill="#dbeafe"/>
+                    <path d="M30 63 65 45l49 23-37 19-47-24Z" fill="#fff" stroke="#bfdbfe"/>
+                    <rect x="49" y="17" width="58" height="42" rx="7" fill="#bfdbfe" stroke="#60a5fa" stroke-width="2"/>
+                    <rect x="57" y="24" width="42" height="27" rx="4" fill="#fff"/>
+                    <path d="M66 32h24M66 40h18" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M112 49 125 54v9c0 8-5 13-13 16-8-3-13-8-13-16v-9l13-5Z" fill="#fff" stroke="#2563eb" stroke-width="2.5"/>
+                    <path d="m106 63 4 4 8-9" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="25" cy="47" r="5" fill="#dbeafe" stroke="#93c5fd"/>
+                    <rect x="126" y="36" width="8" height="8" rx="2" fill="#dbeafe" stroke="#93c5fd"/>
+                </svg>`;
+        }
+
+        function systemFocusNormalizeTitle(value) {
+            return String(value || '').replace(/\s+/g, '').toLowerCase();
+        }
+
+        function systemFocusDescription(card) {
+            const desc = card ? card.querySelector('.desc') : null;
+            return desc ? desc.textContent.trim() : '当前模块沿用原有系统维护接口和结构化结果。';
+        }
+
+        function initializeSystemFocusWorkspace() {
+            const body = document.body;
+            if (!body || body.dataset.systemFocusReady === 'true') return;
+            if (window.location.pathname.indexOf('/system') !== 0) return;
+
+            const sidebarNav = document.querySelector('.workspace-sidebar-nav');
+            const main = document.querySelector('.workspace-main');
+            const grid = main ? main.querySelector(':scope > .grid') : null;
+            const banner = main ? main.querySelector('.workspace-banner') : null;
+            if (!sidebarNav || !main || !grid || !banner) {
+                console.warn('ACI system focus: workspace shell is not ready.');
+                return;
+            }
+
+            const cards = Array.from(grid.children).filter(
+                (item) => item.classList && item.classList.contains('card')
+            );
+            if (!cards.length) {
+                console.warn('ACI system focus: no system cards found.');
+                return;
+            }
+
+            const originalButtons = Array.from(
+                sidebarNav.querySelectorAll('.workspace-nav-item')
+            );
+            const buttons = originalButtons.map((button) => {
+                const clone = button.cloneNode(true);
+                button.replaceWith(clone);
+                return clone;
+            });
+
+            body.classList.add('system-focus-enabled');
+            body.dataset.systemFocusReady = 'true';
+            body.dataset.systemFocusVersion = ACI_SYSTEM_FOCUS_VERSION;
+
+            cards.forEach((card) => {
+                card.classList.add('system-focus-panel');
+                card.classList.remove('collapsed');
+                card.setAttribute('role', 'region');
+                card.setAttribute('aria-hidden', 'true');
+
+                const header = card.querySelector(':scope > .card-header-line');
+                if (header && !header.querySelector('.system-focus-card-art')) {
+                    const art = document.createElement('div');
+                    art.className = 'system-focus-card-art';
+                    art.innerHTML = systemFocusCardArt();
+                    header.appendChild(art);
+                }
+            });
+
+            const context = document.createElement('section');
+            context.className = 'system-focus-context';
+            context.setAttribute('aria-label', '当前系统维护模块');
+            context.innerHTML = `
+                <div class="system-focus-context-main">
+                    <span class="system-focus-context-icon">${systemFocusIcon()}</span>
+                    <div>
+                        <div class="system-focus-context-label">CURRENT SYSTEM MODULE</div>
+                        <div class="system-focus-context-title"></div>
+                    </div>
+                </div>
+`;
+            banner.insertAdjacentElement('afterend', context);
+
+            const contextTitle = context.querySelector('.system-focus-context-title');
+            const bannerEyebrow = banner.querySelector('.workspace-banner-eyebrow');
+            const bannerTitle = banner.querySelector('h2');
+            const bannerDescription = banner.querySelector('p');
+
+            function activatePanel(targetId, updateHash) {
+                const target = cards.find((card) => card.id === targetId);
+                if (!target) return false;
+
+                cards.forEach((card) => {
+                    const active = card === target;
+                    card.classList.toggle('system-focus-active', active);
+                    card.setAttribute('aria-hidden', active ? 'false' : 'true');
+                });
+
+                buttons.forEach((button) => {
+                    const active = button.dataset.target === target.id;
+                    button.classList.toggle('active', active);
+                    button.setAttribute('aria-selected', active ? 'true' : 'false');
+                    button.setAttribute('tabindex', active ? '0' : '-1');
+                });
+
+                const title = target.dataset.workspaceTitle ||
+                    (target.querySelector('h2') ? target.querySelector('h2').textContent.trim() : '系统维护');
+                const description = systemFocusDescription(target);
+
+                if (bannerEyebrow) bannerEyebrow.textContent = 'ACI SYSTEM / ACTIVE MODULE';
+                if (bannerTitle) bannerTitle.textContent = title;
+                if (bannerDescription) bannerDescription.textContent = description;
+                if (contextTitle) contextTitle.textContent = title;
+
+                document.title = `${title} - ACI 对象查询与关系分析平台`;
+
+                if (updateHash && window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', `#${target.id}`);
+                }
+                return true;
+            }
+
+            buttons.forEach((button) => {
+                button.setAttribute('role', 'tab');
+                button.addEventListener('click', () => {
+                    activatePanel(button.dataset.target, true);
+                    const top = main.getBoundingClientRect().top + window.scrollY;
+                    window.scrollTo({ top: Math.max(0, top - 8), behavior: 'auto' });
+                });
+            });
+
+            const requested = window.location.hash ? window.location.hash.slice(1) : '';
+            const defaultCard = cards.find((card) =>
+                systemFocusNormalizeTitle(card.dataset.workspaceTitle).indexOf(
+                    systemFocusNormalizeTitle('APIC查询源状态')
+                ) !== -1
+            ) || cards[0];
+
+            if (!activatePanel(requested, false)) {
+                activatePanel(defaultCard.id, true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initializeSystemFocusWorkspace);
+        /* ACI_SYSTEM_CONTEXT_UI_CLEANUP_V2 */
+        /* ACI_SYSTEM_FOCUS_V1_END */

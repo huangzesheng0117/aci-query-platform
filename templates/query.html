@@ -1001,6 +1001,8 @@
 
 
 
+        {% include "_workspace_shell_style.html" %}
+        {% include "_query_focus_style.html" %}
     </style>
 </head>
 <body>
@@ -1019,8 +1021,8 @@
         <div class="tips">
             <strong>查询机房：</strong>
             <select id="global_site" style="height:36px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;margin-left:8px;">
-                <option value="SH8" selected>SH8（10.192.250.201-205）</option>
-                <option value="SH16">SH16（10.187.250.201-205）</option>
+                <option value="SH8" selected>SH8</option>
+                <option value="SH16">SH16</option>
             </select>
             <span style="margin-left:12px;color:#64748b;font-size:13px;">同一机房内 APIC 自动故障切换；不同机房数据互不混合。</span>
         </div>
@@ -2619,6 +2621,8 @@ function escapeHtml(value) {
 
         document.addEventListener('DOMContentLoaded', enableCardCollapse);
 
+        {% include "_workspace_shell_script.html" %}
+        {% include "_query_focus_script.html" %}
     </script>
 </body>
 </html>

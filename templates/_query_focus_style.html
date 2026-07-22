@@ -1,0 +1,311 @@
+        /* ACI_QUERY_FOCUS_V1_START */
+        body.workspace-shell-enabled.query-focus-enabled {
+            --qf-accent: #2563eb;
+            --qf-accent-soft: #eaf2ff;
+            --qf-panel-line: #d8e4f3;
+        }
+
+        .query-focus-enabled .workspace-main {
+            padding-top: 22px;
+        }
+
+        .query-focus-enabled .workspace-banner {
+            min-height: 118px;
+            margin-bottom: 12px;
+        }
+
+        .query-focus-enabled .workspace-banner-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .query-focus-enabled .workspace-banner-eyebrow::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--qf-accent);
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, .10);
+        }
+
+        .query-focus-context {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 0 14px;
+            padding: 10px 14px;
+            border: 1px solid var(--qf-panel-line);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, .96);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, .04);
+        }
+
+        .query-focus-context-main,
+        .query-focus-context-meta {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .query-focus-context-main {
+            gap: 10px;
+        }
+
+        .query-focus-context-meta {
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .query-focus-context-icon {
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            color: var(--qf-accent);
+            background: var(--qf-accent-soft);
+        }
+
+        .query-focus-context-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .query-focus-context-label {
+            color: #7b8aa0;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .65px;
+        }
+
+        .query-focus-context-title {
+            margin-top: 2px;
+            overflow: hidden;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 800;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .query-focus-context-chip {
+            min-height: 28px;
+            display: inline-flex;
+            align-items: center;
+            padding: 0 10px;
+            border: 1px solid #dbe6f4;
+            border-radius: 9px;
+            color: #536278;
+            background: #f8fbff;
+            font-size: 11px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .query-focus-context-chip.is-live::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            margin-right: 7px;
+            border-radius: 50%;
+            background: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, .10);
+        }
+
+        .query-focus-enabled .workspace-main > .grid {
+            display: block !important;
+        }
+
+        .query-focus-enabled .query-focus-panel {
+            display: none !important;
+        }
+
+        .query-focus-enabled .query-focus-panel.query-focus-active {
+            display: block !important;
+        }
+
+        .query-focus-enabled .query-focus-panel,
+        .query-focus-enabled .query-focus-panel.span-2 {
+            width: 100%;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            border: 1px solid rgba(194, 209, 229, .88);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, .055);
+        }
+
+        .query-focus-enabled .query-focus-panel > .card-header-line {
+            position: relative;
+            min-height: 94px;
+            display: flex;
+            align-items: center;
+            margin: 0;
+            padding: 20px 170px 18px 22px;
+            overflow: hidden;
+            border-bottom: 1px solid #e4ebf5;
+            background:
+                radial-gradient(circle at 92% 18%, rgba(56, 189, 248, .12), transparent 31%),
+                linear-gradient(135deg, #ffffff, #f7faff);
+        }
+
+        .query-focus-enabled .query-focus-panel > .card-header-line h2 {
+            margin: 0;
+            color: #081426;
+            font-size: 22px;
+            font-weight: 850;
+        }
+
+        .query-focus-enabled .query-focus-panel > .card-header-line h2::after {
+            width: 44px;
+            margin-top: 9px;
+        }
+
+        .query-focus-enabled .query-focus-panel .collapse-toggle {
+            display: none !important;
+        }
+
+        .query-focus-enabled .query-focus-panel.collapsed > .card-body,
+        .query-focus-enabled .query-focus-panel.query-focus-active > .card-body {
+            display: block !important;
+        }
+
+        .query-focus-enabled .query-focus-panel > .card-body {
+            padding: 20px 22px 22px;
+        }
+
+        .query-focus-card-art {
+            position: absolute;
+            top: 5px;
+            right: 18px;
+            width: 136px;
+            height: 84px;
+            display: grid;
+            place-items: center;
+            pointer-events: none;
+        }
+
+        .query-focus-card-art svg {
+            width: 128px;
+            height: 80px;
+            filter: drop-shadow(0 10px 12px rgba(37, 99, 235, .12));
+        }
+
+        .query-focus-enabled .query-focus-panel .desc {
+            max-width: 1080px;
+            margin: 0 0 16px;
+            padding: 11px 13px;
+            border-left: 3px solid #60a5fa;
+            border-radius: 0 10px 10px 0;
+            color: #5d6d83;
+            background: #f8fbff;
+            line-height: 1.7;
+        }
+
+        .query-focus-enabled .query-focus-panel .row {
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .query-focus-enabled .query-focus-panel .row label {
+            min-width: 240px;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .query-focus-enabled .query-focus-panel input,
+        .query-focus-enabled .query-focus-panel select {
+            min-height: 42px;
+        }
+
+        .query-focus-enabled .query-focus-panel .btn-row {
+            gap: 10px;
+            margin: 2px 0 14px;
+        }
+
+        .query-focus-enabled .query-focus-panel .result-box {
+            min-height: 164px;
+            padding: 16px;
+            border: 1px solid #dce6f2;
+            border-radius: 14px;
+            background: #f9fbfe;
+        }
+
+        .query-focus-enabled .query-focus-panel .table-wrap {
+            max-height: 540px;
+        }
+
+        .query-focus-enabled .workspace-nav-item {
+            position: relative;
+        }
+
+        .query-focus-enabled .workspace-nav-item.active::after {
+            content: "";
+            position: absolute;
+            right: 10px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--qf-accent);
+        }
+
+        .query-focus-enabled .workspace-nav-item span:last-child {
+            padding-right: 10px;
+        }
+
+        .query-focus-enabled .workspace-sidebar-title::after {
+            content: "单功能聚焦";
+            display: block;
+            margin-top: 4px;
+            color: #a0adbd;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .2px;
+        }
+
+        @media (max-width: 940px) {
+            .query-focus-context {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .query-focus-context-meta {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .query-focus-enabled .query-focus-panel > .card-header-line {
+                padding-right: 150px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .query-focus-enabled .query-focus-panel > .card-header-line {
+                min-height: 76px;
+                padding: 18px;
+            }
+
+            .query-focus-enabled .query-focus-panel > .card-header-line h2 {
+                font-size: 19px;
+            }
+
+            .query-focus-card-art {
+                display: none;
+            }
+
+            .query-focus-enabled .query-focus-panel > .card-body {
+                padding: 16px;
+            }
+
+            .query-focus-enabled .query-focus-panel .row label {
+                min-width: 100%;
+            }
+        }
+        /* ACI_QUERY_FOCUS_V1_END */

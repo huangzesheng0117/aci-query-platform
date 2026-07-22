@@ -2,2344 +2,502 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title>ACI 对象查询与关系分析平台</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: #f5f7fb;
-            color: #1f2937;
-            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
-        }
-        .header {
-            background: linear-gradient(135deg, #0f172a, #1d4ed8);
-            color: #fff;
-            padding: 24px 32px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
-        }
-        .header h1 {
-            margin: 0 0 8px 0;
-            font-size: 30px;
-            font-weight: 700;
-        }
-        .header p {
-            margin: 0;
-            font-size: 14px;
-            opacity: 0.92;
-        }
-        .container {
-            max-width: 1680px;
-            margin: 24px auto;
-            padding: 0 20px 32px 20px;
-        }
-        .tips {
-            background: #ffffff;
-            border: 1px solid #dbe3f0;
-            border-radius: 12px;
-            padding: 16px 18px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-        .tips strong {
-            color: #0f172a;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
-        }
-        .card {
-            background: #ffffff;
-            border: 1px solid #dbe3f0;
-            border-radius: 14px;
-            padding: 18px 18px 16px 18px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-        }
-        .span-2 { grid-column: span 2; }
-        .card h2 {
-            margin: 0 0 14px 0;
-            font-size: 20px;
-            color: #0f172a;
-        }
-        .desc {
-            margin: -4px 0 14px 0;
-            color: #64748b;
-            font-size: 13px;
-        }
-        .row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-        }
-        .row label {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            min-width: 220px;
-            flex: 1;
-            font-size: 13px;
-            color: #334155;
-        }
-        input {
-            width: 100%;
-            height: 40px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            background: #fff;
-            font-size: 14px;
-            color: #0f172a;
-        }
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        .btn-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-        }
-        button {
-            height: 40px;
-            padding: 0 16px;
-            border: 0;
-            border-radius: 8px;
-            background: #2563eb;
-            color: #fff;
-            font-size: 14px;
-            cursor: pointer;
-        }
-        button:hover { background: #1d4ed8; }
-        button.secondary { background: #475569; }
-        button.secondary:hover { background: #334155; }
-        button.tiny {
-            height: 28px;
-            padding: 0 10px;
-            font-size: 12px;
-            border-radius: 6px;
-        }
-        pre {
-            margin: 0;
-            min-height: 180px;
-            max-height: 520px;
-            overflow: auto;
-            background: #0b1220;
-            color: #dbeafe;
-            border-radius: 10px;
-            padding: 14px;
-            font-size: 13px;
-            line-height: 1.5;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-        .footer-note {
-            margin-top: 20px;
-            color: #64748b;
-            font-size: 12px;
-            text-align: center;
-        }
-        .contract-list-wrap {
-            margin-top: 12px;
-            border: 1px solid #dbe3f0;
-            border-radius: 10px;
-            overflow: hidden;
-            background: #fff;
-        }
-        .contract-list-header {
-            background: #eff6ff;
-            padding: 10px 12px;
-            font-size: 13px;
-            color: #1e3a8a;
-            border-bottom: 1px solid #dbe3f0;
-        }
-        .contract-list-body {
-            max-height: 420px;
-            overflow: auto;
-        }
-        .contract-item {
-            display: grid;
-            grid-template-columns: 1.4fr 0.8fr 1.8fr;
-            gap: 10px;
-            align-items: center;
-            padding: 10px 12px;
-            border-bottom: 1px solid #eef2f7;
-            font-size: 13px;
-        }
-        .contract-item:last-child { border-bottom: 0; }
-        .contract-name {
-            font-weight: 700;
-            color: #0f172a;
-            cursor: pointer;
-        }
-        .contract-name:hover {
-            color: #2563eb;
-            text-decoration: underline;
-        }
-        .contract-scope { color: #475569; }
-        .contract-actions {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            justify-content: flex-start;
-        }
-        .summary-box {
-            margin-top: 8px;
-            font-size: 13px;
-            color: #334155;
-        }
-        .linked-tip {
-            margin-top: 8px;
-            font-size: 12px;
-            color: #475569;
-        }
-        .result-box {
-            background: #f8fafc;
-            border: 1px solid #dbe3f0;
-            border-radius: 10px;
-            padding: 14px;
-            min-height: 180px;
-        }
-        .kv-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-        .kv-item {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px 12px;
-        }
-        .kv-label {
-            font-size: 12px;
-            color: #64748b;
-            margin-bottom: 4px;
-        }
-        .kv-value {
-            font-size: 14px;
-            color: #0f172a;
-            word-break: break-word;
-        }
-        .section-title {
-            margin: 14px 0 8px 0;
-            font-size: 14px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-        .chip-wrap {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            padding: 6px 10px;
-            border-radius: 999px;
-            background: #dbeafe;
-            color: #1d4ed8;
-            font-size: 12px;
-            border: 1px solid #bfdbfe;
-        }
-        .subject-card {
-            border: 1px solid #e2e8f0;
-            background: #fff;
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 10px;
-        }
-        .usage-summary {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-        .usage-pill {
-            background: #ffffff;
-            border: 1px solid #dbe3f0;
-            border-radius: 10px;
-            padding: 12px;
-        }
-        .usage-pill .num {
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-        .usage-pill .txt {
-            font-size: 12px;
-            color: #64748b;
-            margin-top: 4px;
-        }
-        .status-in-use, .status-yes {
-            color: #047857;
-            font-weight: 700;
-        }
-        .status-unused, .status-no {
-            color: #b91c1c;
-            font-weight: 700;
-        }
-        .table-wrap {
-            overflow: auto;
-            border: 1px solid #dbe3f0;
-            border-radius: 10px;
-            background: #fff;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        th, td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #eef2f7;
-            text-align: left;
-            vertical-align: top;
-            word-break: break-word;
-        }
-        th {
-            background: #eff6ff;
-            color: #1e3a8a;
-            font-weight: 700;
-        }
-        tr:last-child td { border-bottom: 0; }
-        .empty-tip {
-            color: #64748b;
-            font-size: 13px;
-        }
-        .muted-note {
-            margin-top: 8px;
-            color: #64748b;
-            font-size: 12px;
-        }
-        .pair-card {
-            border: 1px solid #dbe3f0;
-            border-radius: 10px;
-            background: #fff;
-            padding: 12px;
-            margin-bottom: 12px;
-        }
-        .pair-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 8px;
-        }
-        .direction-box {
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 10px;
-            background: #f8fafc;
-            margin-bottom: 10px;
-        }
-        .direction-title {
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            color: #0f172a;
-        }
-        .mini-contract {
-            border: 1px solid #dbe3f0;
-            border-radius: 8px;
-            padding: 10px;
-            background: #fff;
-            margin-bottom: 8px;
-        }
-        .mini-contract-name {
-            font-size: 13px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 4px;
-        }
-        .mini-contract-meta {
-            font-size: 12px;
-            color: #475569;
-            margin-bottom: 6px;
-        }
-        @media (max-width: 1200px) {
-            .grid { grid-template-columns: 1fr; }
-            .span-2 { grid-column: span 1; }
-            .contract-item { grid-template-columns: 1fr; }
-            .kv-grid { grid-template-columns: 1fr; }
-            .usage-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-    
-        /* UI optimization: avoid oversized text overflow */
-        .usage-pill .num {
-            font-size: clamp(15px, 1.4vw, 22px);
-            line-height: 1.25;
-            word-break: break-word;
-            overflow-wrap: anywhere;
-        }
-        .kv-value {
-            overflow-wrap: anywhere;
-            word-break: break-word;
-        }
-        .endpoint-summary {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-        .endpoint-pill {
-            background: #ffffff;
-            border: 1px solid #dbe3f0;
-            border-radius: 10px;
-            padding: 12px;
-            min-width: 0;
-        }
-        .endpoint-pill .main {
-            font-size: clamp(15px, 1.3vw, 20px);
-            font-weight: 700;
-            color: #0f172a;
-            line-height: 1.25;
-            overflow-wrap: anywhere;
-        }
-        .endpoint-pill .sub {
-            font-size: 12px;
-            color: #64748b;
-            margin-top: 4px;
-        }
-        .raw-details {
-            margin-top: 12px;
-            border: 1px solid #dbe3f0;
-            border-radius: 10px;
-            background: #fff;
-            overflow: hidden;
-        }
-        .raw-details summary {
-            cursor: pointer;
-            padding: 10px 12px;
-            background: #eff6ff;
-            color: #1e3a8a;
-            font-size: 13px;
-            font-weight: 700;
-        }
-        .raw-details pre {
-            margin: 0;
-            border-radius: 0;
-            min-height: 120px;
-            max-height: 360px;
-        }
-        @media (max-width: 1200px) {
-            .endpoint-summary {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
+        * {
+            box-sizing: border-box;
         }
 
-    
-        /* Split page navigation and one-card-per-row layout */
-        .page-nav {
-            display: flex;
-            gap: 10px;
-            margin: 0 0 18px 0;
-            flex-wrap: wrap;
-        }
-        .page-nav a {
-            display: inline-flex;
-            align-items: center;
-            height: 38px;
-            padding: 0 16px;
-            border-radius: 8px;
-            text-decoration: none;
-            background: #e2e8f0;
-            color: #0f172a;
-            font-size: 14px;
-            font-weight: 700;
-        }
-        .page-nav a.active {
-            background: #2563eb;
-            color: #ffffff;
-        }
-        .page-nav a:hover {
-            background: #1d4ed8;
-            color: #ffffff;
-        }
-        .grid {
-            grid-template-columns: 1fr !important;
-        }
-        .span-2 {
-            grid-column: span 1 !important;
-        }
-        .card {
-            width: 100%;
-        }
-
-    
-        /* Card collapse support */
-        .card-header-line {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin: 0 0 14px 0;
-            cursor: pointer;
-            user-select: none;
-        }
-        .card-header-line h2 {
-            margin: 0;
-        }
-        .collapse-toggle {
-            height: 30px;
-            padding: 0 12px;
-            border-radius: 999px;
-            background: #e2e8f0;
-            color: #0f172a;
-            font-size: 12px;
-            font-weight: 700;
-            flex: 0 0 auto;
-        }
-        .collapse-toggle:hover {
-            background: #cbd5e1;
-            color: #0f172a;
-        }
-        .card.collapsed .card-body {
-            display: none;
-        }
-        .card.collapsed {
-            padding-bottom: 18px;
-        }
-        .card.collapsed .card-header-line {
-            margin-bottom: 0;
-        }
-
-        /* =========================
-           Professional Tech UI Skin - Performance Optimized
-           ========================= */
         :root {
-            --bg-page: #f3f6fb;
+            --page-bg: #f4f7fc;
             --panel-bg: #ffffff;
-            --panel-border: #dbe3f0;
-            --panel-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --panel-border: #dce6f3;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --blue-main: #2563eb;
+            --blue: #2563eb;
             --blue-deep: #1d4ed8;
-            --cyan-main: #0891b2;
-            --green-main: #059669;
-            --red-main: #dc2626;
-            --slate-main: #334155;
-            --radius-lg: 16px;
-            --radius-md: 10px;
+            --cyan: #0891b2;
+            --green: #059669;
+            --shadow: 0 16px 42px rgba(15, 23, 42, 0.09);
         }
 
         html {
-            scroll-behavior: auto;
+            min-width: 320px;
         }
 
         body {
+            margin: 0;
             min-height: 100vh;
-            background:
-                linear-gradient(180deg, #eef5ff 0%, #f7f9fc 42%, #f3f6fb 100%);
             color: var(--text-main);
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(37, 99, 235, 0.035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(37, 99, 235, 0.035) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
-
-        body::after {
-            display: none !important;
-        }
-
-        .header {
-            position: relative;
-            overflow: hidden;
-            padding: 26px 40px 28px 40px;
             background:
-                linear-gradient(135deg, #07111f 0%, #0f172a 44%, #1e40af 100%);
-            border-bottom: 1px solid rgba(125, 211, 252, 0.22);
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.20);
+                linear-gradient(rgba(37, 99, 235, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.035) 1px, transparent 1px),
+                linear-gradient(180deg, #eef5ff 0%, var(--page-bg) 52%, #f8fafc 100%);
+            background-size: 40px 40px, 40px 40px, auto;
+            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
         }
 
-        .header::before {
-            content: "";
-            position: absolute;
-            right: -120px;
-            top: -160px;
-            width: 360px;
-            height: 360px;
-            background: radial-gradient(circle, rgba(14, 165, 233, 0.22), transparent 64%);
+        a {
+            color: inherit;
         }
 
-        .header::after {
-            display: none !important;
+        .landing-shell {
+            width: min(1240px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 24px 0 30px;
         }
 
-        .header h1,
-        .header p {
-            position: relative;
-            z-index: 1;
-        }
-
-        .header h1 {
+        .landing-topbar {
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 66px;
+            padding: 0 6px;
+        }
+
+        .landing-brand {
+            display: flex;
+            align-items: center;
+            min-width: 0;
             gap: 12px;
-            margin-bottom: 10px;
-            font-size: 29px;
-            font-weight: 800;
-            letter-spacing: 0.3px;
-            text-shadow: none;
         }
 
-        .header h1::before {
-            content: "";
-            width: 12px;
-            height: 32px;
+        .landing-brand-mark {
+            width: 13px;
+            height: 36px;
+            flex: 0 0 13px;
             border-radius: 999px;
-            background: linear-gradient(180deg, #22d3ee, #2563eb);
-            box-shadow: 0 0 12px rgba(34, 211, 238, 0.36);
+            background: linear-gradient(180deg, #22d3ee, var(--blue));
+            box-shadow: 0 0 0 7px rgba(37, 99, 235, 0.07);
         }
 
-        .header p {
-            color: rgba(219, 234, 254, 0.92);
-            font-size: 14px;
+        .landing-brand-copy {
+            min-width: 0;
         }
 
-        .container {
-            max-width: 1680px;
-            margin: 24px auto;
-            padding: 0 24px 40px 24px;
-        }
-
-        .tips {
-            position: relative;
+        .landing-brand-title {
+            margin: 0;
             overflow: hidden;
-            background: #ffffff;
-            border: 1px solid var(--panel-border);
-            border-radius: var(--radius-lg);
-            padding: 17px 20px;
-            box-shadow: var(--panel-shadow);
-            backdrop-filter: none !important;
+            color: #08111f;
+            font-size: clamp(20px, 2.3vw, 30px);
+            font-weight: 850;
+            letter-spacing: 0.1px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .tips::before {
+        .landing-brand-subtitle {
+            margin: 5px 0 0;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .landing-status {
+            display: inline-flex;
+            align-items: center;
+            flex: 0 0 auto;
+            gap: 8px;
+            min-height: 34px;
+            padding: 0 13px;
+            border: 1px solid #d7e4f5;
+            border-radius: 999px;
+            color: #31506f;
+            background: rgba(255, 255, 255, 0.82);
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .landing-status::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.11);
+        }
+
+        .landing-hero {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.82fr);
+            gap: 34px;
+            align-items: center;
+            min-height: 430px;
+            margin-top: 18px;
+            padding: clamp(32px, 5vw, 62px);
+            overflow: hidden;
+            border: 1px solid rgba(191, 219, 254, 0.88);
+            border-radius: 26px;
+            background:
+                radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.16), transparent 31%),
+                linear-gradient(135deg, #ffffff 0%, #f7fbff 56%, #edf6ff 100%);
+            box-shadow: var(--shadow);
+        }
+
+        .landing-hero::before {
             content: "";
             position: absolute;
             left: 0;
             top: 0;
-            width: 5px;
+            width: 7px;
             height: 100%;
-            background: linear-gradient(180deg, var(--blue-main), var(--cyan-main));
+            background: linear-gradient(180deg, var(--blue), #22d3ee);
         }
 
-        .tips strong {
-            color: #0f172a;
-            font-weight: 800;
-        }
-
-        .page-nav {
-            padding: 4px;
-            width: fit-content;
-            background: #e8eef7;
-            border: 1px solid #d6e0ee;
-            border-radius: 14px;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-        }
-
-        .page-nav a {
-            height: 40px;
-            padding: 0 20px;
-            border-radius: 10px;
-            background: transparent;
-            color: #334155;
-            transition: background-color 0.12s ease, color 0.12s ease;
-        }
-
-        .page-nav a.active {
-            background: linear-gradient(135deg, #2563eb, #0891b2);
-            color: #ffffff;
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
-        }
-
-        .page-nav a:hover {
-            background: #2563eb;
-            color: #ffffff;
-            transform: none !important;
-        }
-
-        .grid {
-            gap: 20px;
-        }
-
-        .card {
-            position: relative;
-            overflow: hidden;
-            background: var(--panel-bg);
-            border: 1px solid var(--panel-border);
-            border-radius: var(--radius-lg);
-            padding: 22px 22px 20px 22px;
-            box-shadow: var(--panel-shadow);
-            backdrop-filter: none !important;
-            transition: border-color 0.12s ease, box-shadow 0.12s ease;
-        }
-
-        .card::before {
-            display: none !important;
-        }
-
-        .card:hover {
-            transform: none !important;
-            border-color: rgba(37, 99, 235, 0.30);
-            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
-        }
-
-        .card-header-line {
-            position: relative;
-            padding-bottom: 4px;
-        }
-
-        .card-header-line h2,
-        .card h2 {
-            color: #08111f;
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: 0.1px;
-        }
-
-        .card-header-line h2::after,
-        .card > h2::after {
-            content: "";
-            display: block;
-            width: 42px;
-            height: 3px;
-            margin-top: 8px;
-            border-radius: 999px;
-            background: linear-gradient(90deg, var(--blue-main), var(--cyan-main));
-        }
-
-        .desc {
-            color: #5b6b82;
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        .collapse-toggle {
-            background: #e8eef7;
-            border: 1px solid #d6e0ee;
-            color: #334155;
-            box-shadow: none;
-        }
-
-        .collapse-toggle:hover {
-            background: #dbeafe;
-            color: #1d4ed8;
-            transform: none !important;
-            box-shadow: none;
-        }
-
-        label {
-            font-weight: 650;
-        }
-
-        input,
-        select {
-            height: 42px !important;
-            border-radius: 10px !important;
-            border: 1px solid rgba(148, 163, 184, 0.46) !important;
-            background: #ffffff !important;
-            color: #0f172a !important;
-            box-shadow: none !important;
-            transition: border-color 0.12s ease, box-shadow 0.12s ease;
-        }
-
-        input:hover,
-        select:hover {
-            border-color: rgba(37, 99, 235, 0.44) !important;
-        }
-
-        input:focus,
-        select:focus {
-            border-color: rgba(37, 99, 235, 0.80) !important;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10) !important;
-            transform: none !important;
-        }
-
-        button {
-            height: 42px;
-            border-radius: 10px;
-            font-weight: 720;
-            letter-spacing: 0.1px;
-            background: linear-gradient(135deg, #2563eb, #0e7490);
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18);
-            transition: background-color 0.12s ease, box-shadow 0.12s ease;
-        }
-
-        button:hover {
-            background: linear-gradient(135deg, #1d4ed8, #0f766e);
-            transform: none !important;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
-            filter: none !important;
-        }
-
-        button.secondary {
-            background: linear-gradient(135deg, #475569, #334155);
-            box-shadow: 0 5px 14px rgba(51, 65, 85, 0.16);
-        }
-
-        button.secondary:hover {
-            background: linear-gradient(135deg, #334155, #1e293b);
-            box-shadow: 0 6px 16px rgba(51, 65, 85, 0.18);
-        }
-
-        button.tiny {
-            height: 30px;
-            border-radius: 8px;
-            padding: 0 12px;
-            font-size: 12px;
-            box-shadow: none;
-        }
-
-        .result-box {
-            min-height: 160px;
-            background: #f8fafc;
-            border: 1px solid #dbe3f0;
-            border-radius: 14px;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.70);
-        }
-
-        pre {
-            background: #0b1220;
-            border: 1px solid rgba(56, 189, 248, 0.16);
-            color: #dbeafe;
-            border-radius: 12px;
-            box-shadow: none;
-            max-height: 360px !important;
-            overflow: auto !important;
-        }
-
-        .raw-details pre {
-            max-height: 320px !important;
-        }
-
-        .usage-summary,
-        .endpoint-summary,
-        .kv-grid {
-            gap: 12px;
-        }
-
-        .usage-pill,
-        .endpoint-pill,
-        .kv-item {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            box-shadow: 0 5px 14px rgba(15, 23, 42, 0.045);
-        }
-
-        .usage-pill .num,
-        .endpoint-pill .main {
-            color: #08111f;
-            font-weight: 800;
-            font-size: clamp(15px, 1.2vw, 20px);
-            line-height: 1.25;
-        }
-
-        .usage-pill .txt,
-        .endpoint-pill .sub,
-        .kv-label {
-            color: #64748b;
-            font-weight: 650;
-        }
-
-        .kv-value {
-            color: #0f172a;
-            font-weight: 650;
-            overflow-wrap: anywhere;
-        }
-
-        .section-title {
-            display: flex;
+        .landing-eyebrow {
+            display: inline-flex;
             align-items: center;
             gap: 8px;
-            color: #0f172a;
-            font-weight: 800;
-            margin-top: 18px;
+            margin-bottom: 15px;
+            color: var(--blue-deep);
+            font-size: 12px;
+            font-weight: 850;
+            letter-spacing: 0.75px;
         }
 
-        .section-title::before {
+        .landing-eyebrow::before {
             content: "";
-            width: 8px;
-            height: 18px;
+            width: 22px;
+            height: 3px;
             border-radius: 999px;
-            background: linear-gradient(180deg, var(--blue-main), var(--cyan-main));
+            background: linear-gradient(90deg, var(--blue), #22d3ee);
         }
 
-        .table-wrap {
+        .landing-heading {
+            max-width: 720px;
+            margin: 0;
+            color: #07111f;
+            font-size: clamp(34px, 5vw, 58px);
+            font-weight: 900;
+            line-height: 1.14;
+            letter-spacing: -1.2px;
+        }
+
+        .landing-description {
+            max-width: 700px;
+            margin: 22px 0 0;
+            color: #53657b;
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .landing-principles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 24px;
+        }
+
+        .landing-principle {
+            display: inline-flex;
+            align-items: center;
+            min-height: 32px;
+            padding: 0 12px;
+            border: 1px solid #dbe8f8;
+            border-radius: 10px;
+            color: #35516f;
+            background: #f8fbff;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .landing-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .landing-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            padding: 0 20px;
+            border: 1px solid transparent;
             border-radius: 12px;
-            border: 1px solid #dbe3f0;
-            box-shadow: none;
-            max-height: 520px;
-            overflow: auto;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 800;
         }
 
-        table {
+        .landing-action-primary {
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            box-shadow: 0 9px 22px rgba(37, 99, 235, 0.20);
+        }
+
+        .landing-action-secondary {
+            border-color: #d6e2f0;
+            color: #334155;
             background: #ffffff;
         }
 
-        th {
-            background: #eff6ff;
-            color: #1e3a8a;
-            font-weight: 800;
-            position: sticky;
-            top: 0;
-            z-index: 1;
+        .landing-art {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: 300px;
         }
 
-        td {
-            color: #233143;
+        .landing-art svg {
+            width: min(100%, 420px);
+            height: auto;
+            filter: drop-shadow(0 22px 24px rgba(37, 99, 235, 0.12));
         }
 
-        tr:hover td {
-            background: #f8fafc;
+        .landing-section {
+            margin-top: 24px;
         }
 
-        .chip {
-            background: #dbeafe;
-            color: #1d4ed8;
-            border: 1px solid rgba(37, 99, 235, 0.16);
-            font-weight: 700;
-            box-shadow: none;
+        .landing-section-heading {
+            margin: 0 0 14px;
+            color: #152238;
+            font-size: 16px;
+            font-weight: 850;
         }
 
-        .contract-list-wrap {
-            border-radius: 12px;
-            border: 1px solid #dbe3f0;
-            box-shadow: none;
+        .landing-entry-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
         }
 
-        .contract-list-header {
-            background: #eff6ff;
-            color: #1e3a8a;
-            font-weight: 800;
+        .landing-entry {
+            display: grid;
+            grid-template-columns: 52px minmax(0, 1fr) auto;
+            gap: 16px;
+            align-items: center;
+            min-height: 132px;
+            padding: 22px;
+            border: 1px solid var(--panel-border);
+            border-radius: 18px;
+            color: inherit;
+            background: var(--panel-bg);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.055);
+            text-decoration: none;
         }
 
-        .contract-item:hover {
-            background: #f8fafc;
+        .landing-entry-icon {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            color: var(--blue);
+            background: #eaf2ff;
         }
 
-        .contract-name {
+        .landing-entry-icon.system {
+            color: #0f766e;
+            background: #e8f8f6;
+        }
+
+        .landing-entry-icon svg {
+            width: 27px;
+            height: 27px;
+        }
+
+        .landing-entry-title {
+            margin: 0;
             color: #0f172a;
-            font-weight: 800;
+            font-size: 18px;
+            font-weight: 850;
         }
 
-        .contract-name:hover {
-            color: #1d4ed8;
+        .landing-entry-desc {
+            margin: 7px 0 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.65;
         }
 
-        .pair-card,
-        .subject-card,
-        .mini-contract,
-        .direction-box,
-        .raw-details {
-            border-radius: 12px;
-            border: 1px solid #dbe3f0;
-            background: #ffffff;
-            box-shadow: none;
+        .landing-entry-arrow {
+            color: #7390ad;
+            font-size: 24px;
+            font-weight: 700;
         }
 
-        .raw-details summary {
-            background: #eff6ff;
-            color: #1e3a8a;
-            font-weight: 800;
+        .landing-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 22px;
+            padding: 0 6px;
+            color: #75869a;
+            font-size: 12px;
         }
 
-        .status-yes,
-        .status-in-use {
-            color: #059669 !important;
-        }
-
-        .status-no,
-        .status-unused {
-            color: #dc2626 !important;
-        }
-
-        .empty-tip {
-            color: #64748b;
-            font-weight: 650;
-        }
-
-        .footer-note {
-            color: #64748b;
-            letter-spacing: 0.3px;
-        }
-
-        * {
-            animation: none !important;
-        }
-
-        @media (max-width: 768px) {
-            .header {
-                padding: 24px 22px;
+        @media (max-width: 900px) {
+            .landing-hero {
+                grid-template-columns: 1fr;
             }
 
-            .header h1 {
-                font-size: 24px;
+            .landing-art {
+                min-height: 220px;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .landing-shell {
+                width: min(100% - 24px, 1240px);
+                padding-top: 12px;
             }
 
-            .container {
-                padding: 0 14px 30px 14px;
+            .landing-topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 10px 2px 0;
             }
 
-            .card {
+            .landing-brand-title {
+                white-space: normal;
+            }
+
+            .landing-hero {
+                min-height: auto;
+                padding: 28px 24px;
+                border-radius: 20px;
+            }
+
+            .landing-heading {
+                font-size: 34px;
+            }
+
+            .landing-entry-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .landing-entry {
+                grid-template-columns: 46px minmax(0, 1fr) auto;
                 padding: 18px;
             }
+
+            .landing-entry-icon {
+                width: 46px;
+                height: 46px;
+            }
+
+            .landing-footer {
+                flex-direction: column;
+            }
         }
-
-
-
     </style>
 </head>
-<body>
-    <div class="header">
-        <h1>ACI 对象查询与关系分析平台</h1>
-        <p>业务查询页面：Endpoint、Contract、Filter、网段可达性等查询功能。</p>
-    </div>
-
-    <div class="container">
-
-        <div class="tips">
-            <strong>当前页面为业务查询页，所有业务查询功能按一行一个功能卡片展示。</strong>
-        </div>
-
-        
-        <div class="tips">
-            <strong>查询机房：</strong>
-            <select id="global_site" style="height:36px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;margin-left:8px;">
-                <option value="SH8" selected>SH8（10.192.250.201-205）</option>
-                <option value="SH16">SH16（10.187.250.201-205）</option>
-            </select>
-            <span style="margin-left:12px;color:#64748b;font-size:13px;">同一机房内 APIC 自动故障切换；不同机房数据互不混合。</span>
-        </div>
-
-<div class="page-nav">
-            <a href="/query" class="active">业务查询</a>
-            <a href="/system" class="">系统维护</a>
-        </div>
-<div class="grid">
-
-<div class="card">
-                <h2>网段明细</h2>
-                <div class="desc">用于确认某个网段或主机 IP 在 ACI 中匹配到哪个 EPG、BD 和子网。</div>
-                <div class="row">
-                    <label>
-                        Tenant
-                        <input id="mapping_tenant" value="YW" placeholder="例如：YW">
-                    </label>
-                    <label>
-                        网段或主机 IP
-                        <input id="mapping_target" value="10.191.1.0/24" placeholder="例如：10.191.1.0/24 或 10.191.1.180">
-                    </label>
+<body data-page="landing">
+    <main class="landing-shell">
+        <header class="landing-topbar">
+            <div class="landing-brand">
+                <span class="landing-brand-mark" aria-hidden="true"></span>
+                <div class="landing-brand-copy">
+                    <h1 class="landing-brand-title">ACI 对象查询与关系分析平台</h1>
+                    <p class="landing-brand-subtitle">ACI Query Platform</p>
                 </div>
-                <div class="btn-row">
-                    <button onclick="querySubnetMapping()">查询映射</button>
-                    <button class="secondary" onclick="clearMappingResult()">清空结果</button>
-                </div>
-                <div class="result-box" id="mapping_result"></div>
             </div>
+        </header>
 
-<div class="card span-2">
-                <h2>网段双向可达性分析</h2>
-                <div class="desc">基于 EPG-BD 子网映射 + Contract consume/provide 关系做双向可达性初判，并展示命中 Contract 的 Filter 名称与服务提示。</div>
-                <div class="row">
-                    <label>
-                        Tenant
-                        <input id="reach_tenant" value="YW" placeholder="例如：YW">
-                    </label>
-                    <label>
-                        源网段
-                        <input id="reach_src_subnet" value="10.191.1.0/24" placeholder="例如：10.191.1.0/24">
-                    </label>
-                    <label>
-                        目标网段
-                        <input id="reach_dst_subnet" value="10.191.24.0/24" placeholder="例如：10.191.24.0/24">
-                    </label>
+        <section class="landing-hero" aria-labelledby="landing-heading">
+            <div>
+                <div class="landing-eyebrow">NETWORK OPERATIONS WORKSPACE</div>
+                <h2 class="landing-heading" id="landing-heading">更直接地定位对象，理解关系，辅助排障</h2>
+                <p class="landing-description">
+                    面向 Cisco ACI 日常运维的内部查询工作台，将 Endpoint、EPG、BD、Contract、
+                    Filter 与 Path 等对象关系整理为结构化结果。平台仅执行查询，不新增、不修改、
+                    不删除 ACI 对象，也不下发配置。
+                </p>
+                <div class="landing-principles" aria-label="平台特性">
+                    <span class="landing-principle">只读查询</span>
+                    <span class="landing-principle">机房数据隔离</span>
+                    <span class="landing-principle">结构化关系展示</span>
+                    <span class="landing-principle">查询审计与缓存</span>
                 </div>
-                <div class="btn-row">
-                    <button onclick="queryReachability()">分析双向可达性</button>
-                    <button class="secondary" onclick="clearReachability()">清空结果</button>
-                </div>
-                <div class="result-box" id="reachability_result"></div>
-            </div>
-
-<div class="card">
-                <h2>Contract列表</h2>
-                <div class="desc">返回指定 Tenant 下的 Contract 列表、数量、Scope。列表中的 Contract 名称和按钮均可点击。</div>
-                <div class="row">
-                    <label>
-                        Tenant
-                        <input id="tenant_list" value="YW" placeholder="例如：YW">
-                    </label>
-                </div>
-                <div class="btn-row">
-                    <button onclick="queryContracts()">查询 Contract 列表</button>
-                    <button class="secondary" onclick="clearContractList()">清空结果</button>
-                </div>
-                <div class="summary-box" id="contracts_summary"></div>
-                <div class="linked-tip">点击 Contract 名称可自动带入“明细查询”和“Usage 查询”框；也可使用后面的快捷按钮直接联查。</div>
-                <div class="contract-list-wrap">
-                    <div class="contract-list-header">Contract 列表</div>
-                    <div class="contract-list-body" id="contracts_clickable_list"></div>
+                <div class="landing-actions">
+                    <a class="landing-action landing-action-primary" href="/query">进入业务查询</a>
+                    <a class="landing-action landing-action-secondary" href="/system">进入系统维护</a>
                 </div>
             </div>
 
-<div class="card">
-                <h2>Contract属性</h2>
-                <div class="desc">结构化展示 Contract 的基本属性、Subject 与 Filter，不再直接显示原始 JSON。</div>
-                <div class="row">
-                    <label>
-                        Tenant
-                        <input id="contract_detail_tenant" value="YW" placeholder="例如：YW">
-                    </label>
-                    <label>
-                        Contract
-                        <input id="contract_detail_name" value="QT_TRADE_P_CON" placeholder="例如：QT_TRADE_P_CON">
-                    </label>
-                </div>
-                <div class="btn-row">
-                    <button onclick="queryContractDetail()">查询 Contract 明细</button>
-                    <button class="secondary" onclick="clearStructuredDetail()">清空结果</button>
-                </div>
-                <div class="result-box" id="contract_detail_result"></div>
+            <div class="landing-art" aria-hidden="true">
+                <svg viewBox="0 0 420 320" role="img">
+                    <defs>
+                        <linearGradient id="landing-screen" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#e7f2ff"/>
+                        </linearGradient>
+                        <linearGradient id="landing-blue" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#60a5fa"/>
+                            <stop offset="100%" stop-color="#2563eb"/>
+                        </linearGradient>
+                        <linearGradient id="landing-cyan" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#67e8f9"/>
+                            <stop offset="100%" stop-color="#0891b2"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="218" cy="275" rx="150" ry="24" fill="#dbeafe" opacity="0.8"/>
+                    <path d="M88 85 276 42 351 95 162 139Z" fill="#dbeafe"/>
+                    <path d="M88 85 162 139 162 250 88 198Z" fill="#bfdbfe"/>
+                    <path d="M162 139 351 95 351 205 162 250Z" fill="url(#landing-screen)" stroke="#93c5fd" stroke-width="2"/>
+                    <path d="M184 159 326 126 326 183 184 216Z" fill="#ffffff" stroke="#dbeafe" stroke-width="2"/>
+                    <rect x="199" y="165" width="66" height="9" rx="4.5" transform="rotate(-13 199 165)" fill="#2563eb" opacity="0.9"/>
+                    <rect x="201" y="186" width="104" height="7" rx="3.5" transform="rotate(-13 201 186)" fill="#93c5fd"/>
+                    <rect x="205" y="203" width="76" height="7" rx="3.5" transform="rotate(-13 205 203)" fill="#bfdbfe"/>
+                    <path d="M114 63 153 54 171 67 132 76Z" fill="url(#landing-blue)"/>
+                    <path d="M114 63 132 76 132 107 114 94Z" fill="#1d4ed8"/>
+                    <path d="M132 76 171 67 171 98 132 107Z" fill="#60a5fa"/>
+                    <circle cx="304" cy="91" r="31" fill="#ffffff" stroke="#bfdbfe" stroke-width="6"/>
+                    <circle cx="304" cy="91" r="17" fill="url(#landing-cyan)"/>
+                    <path d="M327 114 348 135" stroke="#2563eb" stroke-width="12" stroke-linecap="round"/>
+                    <path d="M67 194 111 184 134 200 89 211Z" fill="#e0f2fe"/>
+                    <path d="M67 194 89 211 89 245 67 228Z" fill="#7dd3fc"/>
+                    <path d="M89 211 134 200 134 234 89 245Z" fill="#bae6fd"/>
+                    <circle cx="101" cy="219" r="8" fill="#2563eb"/>
+                    <path d="M257 242 300 232 322 247 279 257Z" fill="#dbeafe"/>
+                    <path d="M257 242 279 257 279 287 257 272Z" fill="#93c5fd"/>
+                    <path d="M279 257 322 247 322 277 279 287Z" fill="#bfdbfe"/>
+                    <path d="M291 254 300 252 305 258 296 260Z" fill="#0891b2"/>
+                </svg>
             </div>
+        </section>
 
-<div class="card">
-                <h2>Contract明细</h2>
-                <div class="desc">结构化展示是否在用、Consumer / Provider 数量及简短对象名称，不再直接显示原始 JSON。</div>
-                <div class="row">
-                    <label>
-                        Tenant
-                        <input id="contract_usage_tenant" value="YW" placeholder="例如：YW">
-                    </label>
-                    <label>
-                        Contract
-                        <input id="contract_usage_name" value="QT_TRADE_P_CON" placeholder="例如：QT_TRADE_P_CON">
-                    </label>
-                </div>
-                <div class="btn-row">
-                    <button onclick="queryContractUsage()">查询 Contract Usage</button>
-                    <button class="secondary" onclick="clearStructuredUsage()">清空结果</button>
-                </div>
-                <div class="result-box" id="contract_usage_result"></div>
+        <section class="landing-section" aria-labelledby="landing-entry-title">
+            <h2 class="landing-section-heading" id="landing-entry-title">选择工作区</h2>
+            <div class="landing-entry-grid">
+                <a class="landing-entry" href="/query">
+                    <span class="landing-entry-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2"/>
+                            <path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span>
+                        <span class="landing-entry-title">业务查询</span>
+                        <span class="landing-entry-desc">Endpoint、Contract、Filter、网段映射与策略关系初判。</span>
+                    </span>
+                    <span class="landing-entry-arrow" aria-hidden="true">›</span>
+                </a>
+
+                <a class="landing-entry" href="/system">
+                    <span class="landing-entry-icon system" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3 20 7.5V16L12 21 4 16V7.5L12 3Z" stroke="currentColor" stroke-width="2"/>
+                            <path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span>
+                        <span class="landing-entry-title">系统维护</span>
+                        <span class="landing-entry-desc">APIC 查询源状态、审计日志、缓存状态与受限 Debug Raw。</span>
+                    </span>
+                    <span class="landing-entry-arrow" aria-hidden="true">›</span>
+                </a>
             </div>
+        </section>
 
-<div class="card">
-                <h2>Filter明细</h2>
-                <div class="desc">用于查看某个 Filter 下的 Entry、协议、端口和服务提示。</div>
-                <div class="row">
-                    <label>
-                        Tenant
-                        <input id="filter_tenant" value="YW" placeholder="例如：YW">
-                    </label>
-                    <label>
-                        Filter 名称
-                        <input id="filter_name" value="QT_TRADE_P_FIL" placeholder="例如：QT_TRADE_P_FIL">
-                    </label>
-                </div>
-                <div class="btn-row">
-                    <button onclick="queryFilterDetail()">查询 Filter</button>
-                    <button class="secondary" onclick="clearFilterResult()">清空结果</button>
-                </div>
-                <div class="result-box" id="filter_result"></div>
-            </div>
-
-<div class="card">
-                <h2>按IP查询Endpoint</h2>
-                <div class="desc">返回 Endpoint 所属 Tenant / AP / EPG、Leaf、接口、Path。</div>
-                <div class="row">
-                    <label>
-                        Endpoint IP
-                        <input id="endpoint_ip" value="10.191.1.180" placeholder="例如：10.191.1.180">
-                    </label>
-                </div>
-                <div class="btn-row">
-                    <button onclick="queryEndpointByIp()">查询 Endpoint</button>
-                    <button class="secondary" onclick="clearResult('endpoint_ip_result')">清空结果</button>
-                </div>
-                <div class="result-box" id="endpoint_ip_result"></div>
-            </div>
-
-<div class="card">
-                <h2>按MAC查询Endpoint</h2>
-                <div class="desc">返回 MAC 对应 Endpoint 所属 Tenant / AP / EPG、Leaf、接口、Path。</div>
-                <div class="row">
-                    <label>
-                        Endpoint MAC
-                        <input id="endpoint_mac" value="00:50:56:BD:6D:C1" placeholder="例如：00:50:56:BD:6D:C1">
-                    </label>
-                </div>
-                <div class="btn-row">
-                    <button onclick="queryEndpointByMac()">查询 Endpoint</button>
-                    <button class="secondary" onclick="clearResult('endpoint_mac_result')">清空结果</button>
-                </div>
-                <div class="result-box" id="endpoint_mac_result"></div>
-            </div>
-</div>
-
-        <div class="footer-note">
-            ACI Query Platform / APIC REST API Based Internal Tool
-        </div>
-    </div>
-
-    <script>
-        function clearResult(id) {
-            document.getElementById(id).textContent = "";
-        }
-
-        function clearContractList() {
-            document.getElementById('contracts_summary').textContent = "";
-            document.getElementById('contracts_clickable_list').innerHTML = "";
-        }
-
-        function clearStructuredDetail() {
-            document.getElementById('contract_detail_result').innerHTML = "";
-        }
-
-        function clearStructuredUsage() {
-            document.getElementById('contract_usage_result').innerHTML = "";
-        }
-
-        function clearReachability() {
-            document.getElementById('reachability_result').innerHTML = "";
-        }
-
-
-        function getSelectedSite() {
-            const selector = document.getElementById('global_site');
-            if (!selector) {
-                return 'SH8';
-            }
-            return selector.value || 'SH8';
-        }
-
-        function appendSiteParam(url) {
-            if (!url || !url.startsWith('/api/')) {
-                return url;
-            }
-
-            if (url.startsWith('/api/audit') || url.startsWith('/api/cache') || url.startsWith('/api/debug') || url.startsWith('/api/apic')) {
-                return url;
-            }
-
-            if (url.includes('site=')) {
-                return url;
-            }
-
-            const sep = url.includes('?') ? '&' : '?';
-            return `${url}${sep}site=${encodeURIComponent(getSelectedSite())}`;
-        }
-
-
-        async function fetchJson(url) {
-            url = appendSiteParam(url);
-            const resp = await fetch(url);
-            const text = await resp.text();
-            try {
-                return JSON.parse(text);
-            } catch (e) {
-                return { raw_text: text };
-            }
-        }
-
-        async function fetchAndRender(url, resultId) {
-            const box = document.getElementById(resultId);
-            box.textContent = "查询中...";
-            try {
-                const data = await fetchJson(url);
-                box.textContent = JSON.stringify(data, null, 2);
-            } catch (e) {
-                box.textContent = "请求失败: " + String(e);
-            }
-        }
-
-        function fillContractInputs(tenant, contract) {
-            document.getElementById('contract_detail_tenant').value = tenant;
-            document.getElementById('contract_detail_name').value = contract;
-            document.getElementById('contract_usage_tenant').value = tenant;
-            document.getElementById('contract_usage_name').value = contract;
-        }
-
-        async function quickQueryBoth(tenant, contract) {
-            fillContractInputs(tenant, contract);
-            await queryContractDetail();
-            await queryContractUsage();
-        }
-
-        function extractUsageDisplay(item) {
-            const dn = item && item.dn ? item.dn : "";
-            let objectType = "Object";
-            let objectName = dn;
-
-            const epgMatch = dn.match(/\/epg-([^\/]+)\//);
-            const instPMatch = dn.match(/\/instP-([^\/]+)\//);
-            const apMatch = dn.match(/\/ap-([^\/]+)\//);
-            const outMatch = dn.match(/\/out-([^\/]+)\//);
-
-            if (epgMatch) {
-                objectType = "EPG";
-                objectName = epgMatch[1];
-            } else if (instPMatch) {
-                objectType = "External EPG";
-                objectName = instPMatch[1];
-            } else if (apMatch) {
-                objectType = "App Profile";
-                objectName = apMatch[1];
-            } else if (outMatch) {
-                objectType = "L3Out";
-                objectName = outMatch[1];
-            }
-
-            return {
-                objectType,
-                objectName,
-                fullDn: dn
-            };
-        }
-
-        function renderContractDetail(data) {
-            const box = document.getElementById('contract_detail_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const subjects = Array.isArray(data.subjects) ? data.subjects : [];
-
-            const subjectHtml = subjects.length ? subjects.map(subj => `
-                <div class="subject-card">
-                    <div class="kv-grid">
-                        <div class="kv-item">
-                            <div class="kv-label">Subject 名称</div>
-                            <div class="kv-value">${subj.name || ''}</div>
-                        </div>
-                        <div class="kv-item">
-                            <div class="kv-label">DN</div>
-                            <div class="kv-value">${subj.dn || '未返回'}</div>
-                        </div>
-                    </div>
-                    <div class="section-title">Filters</div>
-                    <div class="chip-wrap">
-                        ${(subj.filters || []).map(f => `<span class="chip">${f}</span>`).join('') || '<span class="empty-tip">无 Filter</span>'}
-                    </div>
-                </div>
-            `).join('') : '<div class="empty-tip">未返回 Subject 信息</div>';
-
-            box.innerHTML = `
-                <div class="kv-grid">
-                    <div class="kv-item">
-                        <div class="kv-label">Tenant</div>
-                        <div class="kv-value">${data.tenant || ''}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Contract</div>
-                        <div class="kv-value">${data.contract || ''}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Scope</div>
-                        <div class="kv-value">${data.scope || ''}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">DN</div>
-                        <div class="kv-value">${data.dn || ''}</div>
-                    </div>
-                </div>
-                <div class="muted-note">说明：Scope 表示 Contract 的生效范围；DN 是该 Contract 在 APIC 对象树中的唯一对象路径。</div>
-                <div class="section-title">Subjects</div>
-                ${subjectHtml}
-            `;
-        }
-
-        function renderUsageTable(items) {
-            if (!items || items.length === 0) {
-                return '<div class="empty-tip">无记录</div>';
-            }
-
-            const rows = items.map(item => {
-                const parsed = extractUsageDisplay(item);
-                return `
-                    <tr title="${parsed.fullDn}">
-                        <td>${parsed.objectType}</td>
-                        <td>${parsed.objectName}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            return `
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width:140px;">对象类别</th>
-                                <th>对象名称</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rows}
-                        </tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        function renderContractUsage(data) {
-            const box = document.getElementById('contract_usage_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const inUseClass = data.is_config_in_use ? 'status-in-use' : 'status-unused';
-            const inUseText = data.is_config_in_use ? '在用' : '未使用';
-
-            box.innerHTML = `
-                <div class="usage-summary">
-                    <div class="usage-pill">
-                        <div class="num">${data.consumer_count ?? 0}</div>
-                        <div class="txt">Consumers</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.provider_count ?? 0}</div>
-                        <div class="txt">Providers</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num ${inUseClass}">${inUseText}</div>
-                        <div class="txt">配置状态</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.contract || ''}</div>
-                        <div class="txt">Contract</div>
-                    </div>
-                </div>
-
-                <div class="kv-grid">
-                    <div class="kv-item">
-                        <div class="kv-label">Tenant</div>
-                        <div class="kv-value">${data.tenant || ''}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Status</div>
-                        <div class="kv-value">${data.status || ''}</div>
-                    </div>
-                </div>
-
-                <div class="muted-note">页面默认仅展示简短对象名称；将鼠标悬停在表格行上，可查看完整 DN。</div>
-
-                <div class="section-title">Consumers</div>
-                ${renderUsageTable(data.consumers || [])}
-
-                <div class="section-title">Providers</div>
-                ${renderUsageTable(data.providers || [])}
-            `;
-        }
-
-        function renderEpgMatchTable(items) {
-            if (!items || items.length === 0) {
-                return '<div class="empty-tip">未匹配到 EPG</div>';
-            }
-
-            return `
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>App Profile</th>
-                                <th>EPG</th>
-                                <th>BD</th>
-                                <th>子网</th>
-                                <th>匹配方式</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${items.map(item => `
-                                <tr title="${item.dn || ''}">
-                                    <td>${item.app_profile || ''}</td>
-                                    <td>${item.epg || ''}</td>
-                                    <td>${item.bd || ''}</td>
-                                    <td>${(item.subnets || []).join(', ')}</td>
-                                    <td>${item.match_reason || ''}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        function renderContractHitList(items) {
-            if (!items || items.length === 0) {
-                return '<div class="empty-tip">未命中 Contract</div>';
-            }
-
-            return items.map(item => `
-                <div class="mini-contract">
-                    <div class="mini-contract-name">${item.contract || ''}</div>
-                    <div class="mini-contract-meta">Scope: ${item.scope || '-'} / Filters: ${(item.filter_names || []).join(', ') || '-'}</div>
-                    <div class="chip-wrap">
-                        ${(item.services || []).map(s => `<span class="chip">${s}</span>`).join('') || '<span class="chip">未解析出服务提示</span>'}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderPairResultCards(items) {
-            if (!items || items.length === 0) {
-                return '<div class="empty-tip">没有形成可分析的 EPG 对。</div>';
-            }
-
-            return items.map(item => `
-                <div class="pair-card">
-                    <div class="pair-title">${item.src_app_profile || ''} / ${item.src_epg || ''} → ${item.dst_app_profile || ''} / ${item.dst_epg || ''}</div>
-
-                    <div class="direction-box">
-                        <div class="direction-title">源 → 目标：<span class="${item.src_to_dst_allowed ? 'status-yes' : 'status-no'}">${item.src_to_dst_allowed ? '允许' : '未发现'}</span></div>
-                        ${renderContractHitList(item.src_to_dst_contract_details || [])}
-                    </div>
-
-                    <div class="direction-box">
-                        <div class="direction-title">目标 → 源：<span class="${item.dst_to_src_allowed ? 'status-yes' : 'status-no'}">${item.dst_to_src_allowed ? '允许' : '未发现'}</span></div>
-                        ${renderContractHitList(item.dst_to_src_contract_details || [])}
-                    </div>
-
-                    <div class="muted-note">双向可达：<span class="${item.bidirectional ? 'status-yes' : 'status-no'}">${item.bidirectional ? '是' : '否'}</span></div>
-                </div>
-            `).join('');
-        }
-
-        function renderReachability(data) {
-            const box = document.getElementById('reachability_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const summary = data.summary || {};
-            const limitations = Array.isArray(data.limitations) ? data.limitations : [];
-
-            box.innerHTML = `
-                <div class="usage-summary">
-                    <div class="usage-pill">
-                        <div class="num">${summary.src_match_count ?? 0}</div>
-                        <div class="txt">源网段匹配 EPG 数</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${summary.dst_match_count ?? 0}</div>
-                        <div class="txt">目标网段匹配 EPG 数</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num ${summary.src_to_dst_any ? 'status-yes' : 'status-no'}">${summary.src_to_dst_any ? '允许' : '未发现'}</div>
-                        <div class="txt">源 → 目标</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num ${summary.dst_to_src_any ? 'status-yes' : 'status-no'}">${summary.dst_to_src_any ? '允许' : '未发现'}</div>
-                        <div class="txt">目标 → 源</div>
-                    </div>
-                </div>
-
-                <div class="kv-grid">
-                    <div class="kv-item">
-                        <div class="kv-label">源输入</div>
-                        <div class="kv-value">${data.src_input || ''}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">目标输入</div>
-                        <div class="kv-value">${data.dst_input || ''}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">双向可达</div>
-                        <div class="kv-value ${summary.bidirectional_any ? 'status-yes' : 'status-no'}">${summary.bidirectional_any ? '是' : '否'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Tenant</div>
-                        <div class="kv-value">${data.tenant || ''}</div>
-                    </div>
-                </div>
-
-                <div class="section-title">源网段匹配到的 EPG</div>
-                ${renderEpgMatchTable(data.src_matches || [])}
-
-                <div class="section-title">目标网段匹配到的 EPG</div>
-                ${renderEpgMatchTable(data.dst_matches || [])}
-
-                <div class="section-title">源 / 目标 EPG 配对分析</div>
-                ${renderPairResultCards(data.pair_results || [])}
-
-                <div class="section-title">当前版本说明</div>
-                <div class="chip-wrap">
-                    ${limitations.map(item => `<span class="chip">${item}</span>`).join('')}
-                </div>
-            `;
-        }
-
-
-        function clearMappingResult() {
-            document.getElementById('mapping_result').innerHTML = "";
-        }
-
-        function clearFilterResult() {
-            document.getElementById('filter_result').innerHTML = "";
-        }
-
-        function renderMappingResult(data) {
-            const box = document.getElementById('mapping_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const matches = data.matches || [];
-
-            const table = matches.length ? `
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>App Profile</th>
-                                <th>EPG</th>
-                                <th>BD</th>
-                                <th>BD 子网</th>
-                                <th>匹配方式</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${matches.map(item => `
-                                <tr title="${item.dn || ''}">
-                                    <td>${item.app_profile || ''}</td>
-                                    <td>${item.epg || ''}</td>
-                                    <td>${item.bd || ''}</td>
-                                    <td>${(item.subnets || []).join(', ')}</td>
-                                    <td>${item.match_reason || ''}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            ` : '<div class="empty-tip">未匹配到 EPG，请确认该网段是否配置在 BD subnet 中，或是否属于 L3Out 外部路由。</div>';
-
-            box.innerHTML = `
-                <div class="usage-summary">
-                    <div class="usage-pill">
-                        <div class="num">${data.match_count ?? 0}</div>
-                        <div class="txt">匹配 EPG 数</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.match_mode || ''}</div>
-                        <div class="txt">输入类型</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.tenant || ''}</div>
-                        <div class="txt">Tenant</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.target || ''}</div>
-                        <div class="txt">查询目标</div>
-                    </div>
-                </div>
-                <div class="section-title">匹配结果</div>
-                ${table}
-            `;
-        }
-
-        function renderFilterDetail(data) {
-            const box = document.getElementById('filter_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const entries = data.entries || [];
-            const services = data.services || [];
-
-            const table = entries.length ? `
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Entry</th>
-                                <th>EtherType</th>
-                                <th>协议</th>
-                                <th>源端口</th>
-                                <th>目的端口</th>
-                                <th>服务提示</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${entries.map(item => `
-                                <tr>
-                                    <td>${item.name || ''}</td>
-                                    <td>${item.etherT || ''}</td>
-                                    <td>${item.prot || ''}</td>
-                                    <td>${item.sFromPort || ''} - ${item.sToPort || ''}</td>
-                                    <td>${item.dFromPort || ''} - ${item.dToPort || ''}</td>
-                                    <td>${item.service_hint || ''}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            ` : '<div class="empty-tip">未查询到 Entry。</div>';
-
-            box.innerHTML = `
-                <div class="usage-summary">
-                    <div class="usage-pill">
-                        <div class="num">${data.filter || ''}</div>
-                        <div class="txt">Filter</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.entry_count ?? 0}</div>
-                        <div class="txt">Entry 数量</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.tenant || ''}</div>
-                        <div class="txt">Tenant</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${services.length}</div>
-                        <div class="txt">服务提示数量</div>
-                    </div>
-                </div>
-
-                <div class="section-title">服务提示</div>
-                <div class="chip-wrap">
-                    ${services.map(s => `<span class="chip">${s}</span>`).join('') || '<span class="empty-tip">未解析出服务提示</span>'}
-                </div>
-
-                <div class="section-title">Filter Entries</div>
-                ${table}
-            `;
-        }
-
-        async function querySubnetMapping() {
-            const tenant = document.getElementById('mapping_tenant').value.trim();
-            const target = document.getElementById('mapping_target').value.trim();
-            const data = await fetchJson(`/api/mapping/subnet?tenant=${encodeURIComponent(tenant)}&target=${encodeURIComponent(target)}`);
-            renderMappingResult(data);
-        }
-
-        async function queryFilterDetail() {
-            const tenant = document.getElementById('filter_tenant').value.trim();
-            const filterName = document.getElementById('filter_name').value.trim();
-            const data = await fetchJson(`/api/filters/${encodeURIComponent(tenant)}/${encodeURIComponent(filterName)}`);
-            renderFilterDetail(data);
-        }
-
-
-
-        function clearAuditResult() {
-            document.getElementById('audit_result').innerHTML = "";
-        }
-
-        function renderAuditRecent(data) {
-            const box = document.getElementById('audit_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const items = data.items || [];
-            const table = items.length ? `
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>时间</th>
-                                <th>来源 IP</th>
-                                <th>方法</th>
-                                <th>路径</th>
-                                <th>参数</th>
-                                <th>状态码</th>
-                                <th>耗时(ms)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${items.map(item => `
-                                <tr>
-                                    <td>${item.id}</td>
-                                    <td>${item.created_at || ''}</td>
-                                    <td>${item.client_ip || ''}</td>
-                                    <td>${item.method || ''}</td>
-                                    <td>${item.path || ''}</td>
-                                    <td>${JSON.stringify(item.query_params || {})}</td>
-                                    <td>${item.status_code || ''}</td>
-                                    <td>${item.duration_ms || ''}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            ` : '<div class="empty-tip">暂无审计记录</div>';
-
-            box.innerHTML = `
-                <div class="usage-summary">
-                    <div class="usage-pill">
-                        <div class="num">${data.count ?? 0}</div>
-                        <div class="txt">返回记录数</div>
-                    </div>
-                </div>
-                ${table}
-            `;
-        }
-
-        function renderAuditStats(data) {
-            const box = document.getElementById('audit_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const overall = data.overall || {};
-            const byPath = data.by_path || [];
-            const byClient = data.by_client || [];
-
-            const pathTable = byPath.length ? `
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Path</th>
-                                <th>次数</th>
-                                <th>平均耗时(ms)</th>
-                                <th>最大耗时(ms)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${byPath.map(item => `
-                                <tr>
-                                    <td>${item.path || ''}</td>
-                                    <td>${item.count || 0}</td>
-                                    <td>${item.avg_duration_ms || ''}</td>
-                                    <td>${item.max_duration_ms || ''}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            ` : '<div class="empty-tip">暂无 Path 统计</div>';
-
-            const clientTable = byClient.length ? `
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>来源 IP</th>
-                                <th>次数</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${byClient.map(item => `
-                                <tr>
-                                    <td>${item.client_ip || ''}</td>
-                                    <td>${item.count || 0}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            ` : '<div class="empty-tip">暂无 Client 统计</div>';
-
-            box.innerHTML = `
-                <div class="usage-summary">
-                    <div class="usage-pill">
-                        <div class="num">${overall.total_count ?? 0}</div>
-                        <div class="txt">总查询次数</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${overall.error_count ?? 0}</div>
-                        <div class="txt">错误次数</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${overall.avg_duration_ms ?? ''}</div>
-                        <div class="txt">平均耗时(ms)</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${overall.max_duration_ms ?? ''}</div>
-                        <div class="txt">最大耗时(ms)</div>
-                    </div>
-                </div>
-
-                <div class="section-title">按接口统计</div>
-                ${pathTable}
-
-                <div class="section-title">按来源 IP 统计</div>
-                ${clientTable}
-            `;
-        }
-
-        async function queryAuditRecent() {
-            const limit = document.getElementById('audit_limit').value.trim() || "20";
-            const pathPrefix = document.getElementById('audit_path_prefix').value.trim();
-            const clientIp = document.getElementById('audit_client_ip').value.trim();
-
-            let url = `/api/audit/recent?limit=${encodeURIComponent(limit)}`;
-            if (pathPrefix) {
-                url += `&path_prefix=${encodeURIComponent(pathPrefix)}`;
-            }
-            if (clientIp) {
-                url += `&client_ip=${encodeURIComponent(clientIp)}`;
-            }
-
-            const data = await fetchJson(url);
-            renderAuditRecent(data);
-        }
-
-        async function queryAuditStats() {
-            const data = await fetchJson('/api/audit/stats');
-            renderAuditStats(data);
-        }
-
-
-
-        function clearCachePanel() {
-            document.getElementById('cache_result').innerHTML = "";
-        }
-
-        function renderCacheStatus(data) {
-            const box = document.getElementById('cache_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const stats = data.stats || {};
-            const ttl = data.ttl || {};
-
-            box.innerHTML = `
-                <div class="usage-summary">
-                    <div class="usage-pill">
-                        <div class="num">${data.apic_cache_key_count ?? 0}</div>
-                        <div class="txt">APIC 缓存 Key 数</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${stats.hit ?? 0}</div>
-                        <div class="txt">缓存命中</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${stats.miss ?? 0}</div>
-                        <div class="txt">缓存未命中</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${stats.hit_rate_percent ?? 0}%</div>
-                        <div class="txt">命中率</div>
-                    </div>
-                </div>
-
-                <div class="kv-grid">
-                    <div class="kv-item">
-                        <div class="kv-label">缓存开关</div>
-                        <div class="kv-value">${data.cache_enabled ? '启用' : '关闭'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Redis</div>
-                        <div class="kv-value">${data.redis_host}:${data.redis_port} / DB ${data.redis_db}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Cache Version</div>
-                        <div class="kv-value">${data.cache_version || ''}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">TTL</div>
-                        <div class="kv-value">Endpoint ${ttl.endpoint}s / Policy ${ttl.policy}s / Default ${ttl.default}s</div>
-                    </div>
-                </div>
-            `;
-        }
-
-        async function queryCacheStatus() {
-            const data = await fetchJson('/api/cache/status');
-            renderCacheStatus(data);
-        }
-
-        async function clearCache() {
-            const box = document.getElementById('cache_result');
-            box.innerHTML = '<div class="empty-tip">正在清理缓存...</div>';
-
-            try {
-                const resp = await fetch('/api/cache/clear', { method: 'POST' });
-                const data = await resp.json();
-
-                box.innerHTML = `
-                    <div class="usage-summary">
-                        <div class="usage-pill">
-                            <div class="num">${data.deleted ?? 0}</div>
-                            <div class="txt">已清理 Key 数</div>
-                        </div>
-                    </div>
-                    <div class="muted-note">清理完成后可再次点击“查看缓存状态”。</div>
-                `;
-            } catch (e) {
-                box.innerHTML = `<div class="empty-tip">清理失败: ${String(e)}</div>`;
-            }
-        }
-
-
-
-        function clearDebugRaw() {
-            document.getElementById('debug_raw_result').innerHTML = "";
-        }
-
-        function renderDebugRaw(data) {
-            const box = document.getElementById('debug_raw_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const imdata = data.imdata || [];
-            const imdataPreview = imdata.slice(0, 5);
-
-            box.innerHTML = `
-                <div class="usage-summary">
-                    <div class="usage-pill">
-                        <div class="num">${data.count ?? 0}</div>
-                        <div class="txt">本次返回数量</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.totalCount || '-'}</div>
-                        <div class="txt">APIC totalCount</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.mode || '-'}</div>
-                        <div class="txt">查询模式</div>
-                    </div>
-                    <div class="usage-pill">
-                        <div class="num">${data.class_name || data.dn || '-'}</div>
-                        <div class="txt">查询对象</div>
-                    </div>
-                </div>
-
-                <div class="kv-grid">
-                    <div class="kv-item">
-                        <div class="kv-label">API Path</div>
-                        <div class="kv-value">${data.api_path || '-'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Params</div>
-                        <div class="kv-value">${JSON.stringify(data.params || {})}</div>
-                    </div>
-                </div>
-
-                <div class="section-title">前 5 条对象预览</div>
-                <details class="raw-details" open>
-                    <summary>查看预览 JSON</summary>
-                    <pre>${JSON.stringify(imdataPreview, null, 2)}</pre>
-                </details>
-
-                <div class="section-title">完整原始返回</div>
-                <details class="raw-details">
-                    <summary>展开完整 Raw JSON</summary>
-                    <pre>${JSON.stringify(data, null, 2)}</pre>
-                </details>
-            `;
-        }
-
-        function renderDebugClasses(data) {
-            const box = document.getElementById('debug_raw_result');
-
-            if (!data || data.status === 'error') {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败'}</div>`;
-                return;
-            }
-
-            const classes = data.allowed_classes || [];
-
-            box.innerHTML = `
-                <div class="section-title">允许查询的 Class</div>
-                <div class="chip-wrap">
-                    ${classes.map(item => `<span class="chip">${item}</span>`).join('')}
-                </div>
-                <div class="section-title">说明</div>
-                <div class="chip-wrap">
-                    ${(data.notes || []).map(item => `<span class="chip">${item}</span>`).join('')}
-                </div>
-            `;
-        }
-
-        async function queryDebugClasses() {
-            const data = await fetchJson('/api/debug/classes');
-            renderDebugClasses(data);
-        }
-
-        async function queryDebugClass() {
-            const className = document.getElementById('debug_class_name').value.trim();
-            const tenant = document.getElementById('debug_class_tenant').value.trim();
-            const pageSize = document.getElementById('debug_class_page_size').value.trim() || "5";
-            const filter = document.getElementById('debug_class_filter').value.trim();
-
-            let url = `/api/debug/raw/class?class_name=${encodeURIComponent(className)}&page_size=${encodeURIComponent(pageSize)}`;
-
-            if (tenant) {
-                url += `&tenant=${encodeURIComponent(tenant)}`;
-            }
-
-            if (filter) {
-                url += `&query_target_filter=${encodeURIComponent(filter)}`;
-            }
-
-            const data = await fetchJson(url);
-            renderDebugRaw(data);
-        }
-
-        async function queryDebugMo() {
-            const dn = document.getElementById('debug_mo_dn').value.trim();
-            const rspSubtree = document.getElementById('debug_mo_rsp_subtree').value.trim() || "children";
-            const rspClass = document.getElementById('debug_mo_rsp_class').value.trim();
-            const targetClass = document.getElementById('debug_mo_target_class').value.trim();
-
-            let url = `/api/debug/raw/mo?dn=${encodeURIComponent(dn)}&rsp_subtree=${encodeURIComponent(rspSubtree)}`;
-
-            if (rspClass) {
-                url += `&rsp_subtree_class=${encodeURIComponent(rspClass)}`;
-            }
-
-            if (targetClass) {
-                url += `&target_subtree_class=${encodeURIComponent(targetClass)}`;
-            }
-
-            const data = await fetchJson(url);
-            renderDebugRaw(data);
-        }
-
-
-        async function queryReachability() {
-            const tenant = document.getElementById('reach_tenant').value.trim();
-            const srcSubnet = document.getElementById('reach_src_subnet').value.trim();
-            const dstSubnet = document.getElementById('reach_dst_subnet').value.trim();
-            const data = await fetchJson(`/api/reachability/subnets?tenant=${encodeURIComponent(tenant)}&src_subnet=${encodeURIComponent(srcSubnet)}&dst_subnet=${encodeURIComponent(dstSubnet)}`);
-            renderReachability(data);
-        }
-
-        async function queryContracts() {
-            const tenant = document.getElementById('tenant_list').value.trim();
-            const summaryBox = document.getElementById('contracts_summary');
-            const listBox = document.getElementById('contracts_clickable_list');
-
-            summaryBox.textContent = "查询中...";
-            listBox.innerHTML = "";
-
-            try {
-                const data = await fetchJson(`/api/contracts?tenant=${encodeURIComponent(tenant)}`);
-
-                if (!data || !Array.isArray(data.contracts)) {
-                    summaryBox.textContent = "返回结果不是预期的 Contract 列表结构。";
-                    return;
-                }
-
-                summaryBox.textContent = `Tenant: ${data.tenant} / Contract 数量: ${data.count}`;
-
-                if (data.contracts.length === 0) {
-                    listBox.innerHTML = '<div class="contract-item"><div>未查询到 Contract</div></div>';
-                    return;
-                }
-
-                listBox.innerHTML = data.contracts.map(item => `
-                    <div class="contract-item">
-                        <div class="contract-name" onclick="fillContractInputs('${data.tenant}', '${item.name}')">${item.name}</div>
-                        <div class="contract-scope">${item.scope || ''}</div>
-                        <div class="contract-actions">
-                            <button class="tiny" onclick="fillContractInputs('${data.tenant}', '${item.name}')">带入</button>
-                            <button class="tiny" onclick="fillContractInputs('${data.tenant}', '${item.name}'); queryContractDetail();">明细</button>
-                            <button class="tiny" onclick="fillContractInputs('${data.tenant}', '${item.name}'); queryContractUsage();">Usage</button>
-                            <button class="tiny" onclick="quickQueryBoth('${data.tenant}', '${item.name}')">联查</button>
-                        </div>
-                    </div>
-                `).join('');
-            } catch (e) {
-                summaryBox.textContent = "请求失败: " + String(e);
-            }
-        }
-
-        async function queryContractDetail() {
-            const tenant = document.getElementById('contract_detail_tenant').value.trim();
-            const contract = document.getElementById('contract_detail_name').value.trim();
-            const data = await fetchJson(`/api/contracts/${encodeURIComponent(tenant)}/${encodeURIComponent(contract)}`);
-            renderContractDetail(data);
-        }
-
-        async function queryContractUsage() {
-            const tenant = document.getElementById('contract_usage_tenant').value.trim();
-            const contract = document.getElementById('contract_usage_name').value.trim();
-            const data = await fetchJson(`/api/contracts/${encodeURIComponent(tenant)}/${encodeURIComponent(contract)}/usage`);
-            renderContractUsage(data);
-        }
-
-
-        function renderEndpointResult(data, resultId) {
-            const box = document.getElementById(resultId);
-
-            if (!data || data.status === 'error' || data.detail) {
-                box.innerHTML = `<div class="empty-tip">${data && data.detail ? data.detail : '查询失败或未查询到 Endpoint'}</div>`;
-                return;
-            }
-
-            const ipList = Array.isArray(data.ip_list) ? data.ip_list : [];
-            const ipText = ipList.length ? ipList.join(', ') : '-';
-
-            box.innerHTML = `
-                <div class="endpoint-summary">
-                    <div class="endpoint-pill">
-                        <div class="main">${data.tenant || '-'}</div>
-                        <div class="sub">Tenant</div>
-                    </div>
-                    <div class="endpoint-pill">
-                        <div class="main">${data.app_profile || '-'}</div>
-                        <div class="sub">App Profile</div>
-                    </div>
-                    <div class="endpoint-pill">
-                        <div class="main">${data.leaf || '-'}</div>
-                        <div class="sub">Leaf</div>
-                    </div>
-                    <div class="endpoint-pill">
-                        <div class="main">${data.interface || '-'}</div>
-                        <div class="sub">Interface</div>
-                    </div>
-                </div>
-
-                <div class="section-title">基本信息</div>
-                <div class="kv-grid">
-                    <div class="kv-item">
-                        <div class="kv-label">IP 地址</div>
-                        <div class="kv-value">${ipText}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">MAC 地址</div>
-                        <div class="kv-value">${data.mac || '-'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">封装 VLAN</div>
-                        <div class="kv-value">${data.encap || '-'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">学习状态</div>
-                        <div class="kv-value">${data.lcC || '-'}</div>
-                    </div>
-                </div>
-
-                <div class="section-title">策略归属</div>
-                <div class="kv-grid">
-                    <div class="kv-item">
-                        <div class="kv-label">EPG</div>
-                        <div class="kv-value">${data.epg || '-'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Endpoint DN</div>
-                        <div class="kv-value">${data.dn || '-'}</div>
-                    </div>
-                </div>
-
-                <div class="section-title">物理位置</div>
-                <div class="kv-grid">
-                    <div class="kv-item">
-                        <div class="kv-label">Leaf</div>
-                        <div class="kv-value">${data.leaf || '-'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">接口</div>
-                        <div class="kv-value">${data.interface || '-'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">Path DN</div>
-                        <div class="kv-value">${data.path_dn || '-'}</div>
-                    </div>
-                    <div class="kv-item">
-                        <div class="kv-label">查询条件</div>
-                        <div class="kv-value">${data.query_ip || data.query_mac || '-'}</div>
-                    </div>
-                </div>
-
-                <details class="raw-details">
-                    <summary>查看原始返回数据</summary>
-                    <pre>${JSON.stringify(data, null, 2)}</pre>
-                </details>
-            `;
-        }
-
-
-        async function queryEndpointByIp() {
-            const ip = document.getElementById('endpoint_ip').value.trim();
-            const data = await fetchJson(`/api/endpoint/by-ip?ip=${encodeURIComponent(ip)}`);
-            const resultId = document.getElementById('endpoint_ip_result') ? 'endpoint_ip_result' : 'endpoint_result';
-            renderEndpointResult(data, resultId);
-        }
-
-        async function queryEndpointByMac() {
-            const mac = document.getElementById('endpoint_mac').value.trim();
-            const data = await fetchJson(`/api/endpoint/by-mac?mac=${encodeURIComponent(mac)}`);
-            renderEndpointResult(data, 'endpoint_mac_result');
-        }
-
-        function enableCardCollapse() {
-            document.querySelectorAll('.card').forEach((card) => {
-                if (card.dataset.collapseReady === 'true') {
-                    return;
-                }
-
-                const h2 = Array.from(card.children).find((el) => el.tagName && el.tagName.toLowerCase() === 'h2');
-                if (!h2) {
-                    return;
-                }
-
-                const body = document.createElement('div');
-                body.className = 'card-body';
-
-                let node = h2.nextSibling;
-                const movedNodes = [];
-                while (node) {
-                    const next = node.nextSibling;
-                    movedNodes.push(node);
-                    node = next;
-                }
-                movedNodes.forEach((item) => body.appendChild(item));
-
-                const header = document.createElement('div');
-                header.className = 'card-header-line';
-
-                const newTitle = h2.cloneNode(true);
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'collapse-toggle';
-                btn.textContent = '折叠';
-
-                header.appendChild(newTitle);
-                header.appendChild(btn);
-
-                card.replaceChild(header, h2);
-                card.appendChild(body);
-
-                function toggleCard() {
-                    card.classList.toggle('collapsed');
-                    btn.textContent = card.classList.contains('collapsed') ? '展开' : '折叠';
-                }
-
-                header.addEventListener('click', toggleCard);
-                card.dataset.collapseReady = 'true';
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', enableCardCollapse);
-
-    </script>
+    </main>
+    <!-- ACI_INDEX_UI_CLEANUP_V2 -->
 </body>
 </html>
